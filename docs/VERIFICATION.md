@@ -2,7 +2,7 @@
 
 ## Standard library
 
-Run `python3 laneproof.py check --site` and `python3 -m unittest discover -s tests -v`. The tests exercise CLI input and output, hint and retry behavior where applicable, malformed decks, duplicate identifiers and order values, worksheet/answer-key matching, single-draft isolation, HTML escaping, file overwrite protection, opt-in boundaries and a second scheduler calculation.
+Run `python3 laneproof.py check --site` and `python3 -m unittest discover -s tests -v`. The tests exercise CLI input and output, hint and retry behavior where applicable, malformed decks, duplicate identifiers and order values, worksheet/answer-key matching, single-draft isolation, browser draft-builder reproducibility, HTML escaping, file overwrite protection, opt-in boundaries and a second scheduler calculation.
 
 ## Optional native checks
 
@@ -12,6 +12,6 @@ The benchmark varies `n` from 1 to 24, team size from 1 to 6 and chunk size from
 
 ## Optional browser checks
 
-Install Playwright for Python and a compatible Chromium in your own development environment, then run `python3 tests/browser_smoke.py --chromium /path/to/chromium`. The test loads the local file at 390 × 844 and 1280 × 900, exercises answer feedback, saved answers, trace highlights, retry, reset and schedule controls, compares all assignment maps and checks for external requests. A separate 320px test verifies topic switching, topic-scoped retries, older saved answers and stable lesson links, using a locally fulfilled web URL. A draft-only test checks that reporting links and persistent answers are disabled. Pass `--screenshots existing-directory` to save local diagnostic screenshots. Browser tooling is optional and is not a runtime dependency.
+Install Playwright for Python and a compatible Chromium in your own development environment, then run `python3 tests/browser_smoke.py --chromium /path/to/chromium`. The test loads the local file at 390 × 844 and 1280 × 900, exercises answer feedback, saved answers, trace highlights, retry, reset and schedule controls, compares all assignment maps and checks for external requests. A separate 320px test verifies topic switching, topic-scoped retries, older saved answers and stable lesson links, using a locally fulfilled web URL. A draft-only test checks that reporting links and persistent answers are disabled. The browser draft builder is exercised at a phone width: field-level validation, plain-text preview, stale-output protection, and real downloaded JSON accepted by the Python validator. Pass `--screenshots existing-directory` to save local diagnostic screenshots. Browser tooling is optional and is not a runtime dependency.
 
 No live GitHub workflow, physical phone, Safari or screen reader is required by the local suite. A Chromium test at a mobile viewport does not establish device-specific compatibility. The workflow uses pull-request events with read-only repository contents, no persisted checkout credentials, and no native compilation. Review workflow changes carefully before authorizing additional steps.

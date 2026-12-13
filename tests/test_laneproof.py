@@ -88,6 +88,17 @@ class Content(unittest.TestCase):
         blob = re.search(r'<script type="application/json" id="deck">(.*?)</script>', document, re.S)
         self.assertEqual(json.loads(blob[1]), self.cards)
 
+    def test_author_html_matches_deck_and_escapes_data(self):
+        doc = (ROOT / "author.html").read_text(encoding="utf8")
+        self.assertEqual(doc, lp.render_author(self.cards))
+        blob = re.search(r'<script id="author-data" type="application/json">(.*?)</script>', doc, re.S)
+        data = json.loads(blob[1])
+        self.assertEqual(data["ids"], [d["id"] for d in self.cards])
+        self.assertEqual(data["orders"], [d["order"] for d in self.cards])
+        self.assertIn("MIT License", doc)
+        card = {**self.cards[0], "title": "</script><b>not HTML</b>"}
+        self.assertNotIn(card["title"], lp.render_author([card]))
+
     def test_generated_html_keeps_the_license(self):
         notice = (ROOT / "LICENSE").read_text(encoding="utf8").strip()
         for document in [lp.render_site(self.cards), lp.worksheet(self.cards, False),

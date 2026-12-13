@@ -194,6 +194,71 @@ def check_preview(browser):
     print("PASS: isolated offline draft preview, no reporting link or persistent answers")
 
 
+def check_author(browser, photos):
+    with tempfile.TemporaryDirectory() as tmp:
+        page = browser.new_page(accept_downloads=True, viewport={"width": 320, "height": 820})
+        errors, requests = [], []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("request", lambda req: requests.append(req.url))
+        page.set_default_timeout(4500)
+        page.goto((ROOT / "index.html").as_uri())
+        page.locator("#author-link").click()
+        assert page.url == (ROOT / "author.html").as_uri()
+        assert page.locator("h1").inner_text() == "Draft one exercise"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        if photos:
+            page.screenshot(path=str(photos / "author-320.png"), full_page=True)
+
+        page.locator('button[type="submit"]').click()
+        assert page.locator("#errors").is_visible()
+        assert page.locator("#download").is_disabled()
+        page.locator('#error-list a[href="#slug"]').click()
+        assert page.evaluate("document.activeElement.id") == "slug"
+        page.locator("#sample").click()
+        assert page.locator("#sample-note").is_visible()
+        page.locator("#slug").fill("offset-window")
+        page.locator('button[type="submit"]').click()
+        assert "already used" in page.locator("#errors").inner_text()
+
+        page.locator("#slug").fill("draft-author-regression")
+        page.locator("#title").fill('<img src="https://network-must-not-be-used.test/x">')
+        page.locator("#add-step").click()
+        assert "trace step" in page.locator("#trace-fields button").last.get_attribute("aria-label").lower()
+        page.locator("#trace-fields button").last.click()
+        page.locator('button[type="submit"]').click()
+        assert page.locator("#preview").is_visible()
+        assert page.locator("#preview-title").inner_text() == '<img src="https://network-must-not-be-used.test/x">'
+        assert page.locator("#preview img").count() == 0
+        page.locator("#preview-choices button").nth(1).click()
+        assert "Not quite" in page.locator("#preview-feedback").inner_text()
+
+        def exported(control):
+            with page.expect_download() as event:
+                page.locator(control).click()
+            assert event.value.suggested_filename == "draft-author-regression.json"
+            path = Path(tmp) / event.value.suggested_filename
+            event.value.save_as(path)
+            return lp.load_card(path)
+
+        exact = exported("#download-reviewed")
+        assert exact["stdout"] == "9 7"
+        assert exact["choices"][exact["answer"]-1][0] == "9 7"
+        page.locator("#reasoning").check()
+        assert page.locator("#download").is_disabled()
+        assert not page.locator("#preview").is_visible()
+        page.locator('button[type="submit"]').click()
+        assert exported("#download")["stdout"] is None
+        page.set_viewport_size({"width": 1280, "height": 900})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        if photos:
+            page.evaluate("scrollTo(0,0)")
+            page.screenshot(path=str(photos / "author-1280.png"), full_page=True)
+        assert not errors, errors
+        assert not [url for url in requests if not url.startswith("file:")], requests
+        page.close()
+    print("PASS: author entry point, accessible field errors, safe preview and two valid JSON downloads")
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--screenshots", type=Path, help="existing folder for optional screenshots")
@@ -205,4 +270,5 @@ if __name__ == "__main__":
             check(browser, *viewport, options.screenshots)
         check_routes(browser)
         check_preview(browser)
+        check_author(browser, options.screenshots)
         browser.close()

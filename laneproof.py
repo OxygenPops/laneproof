@@ -141,6 +141,17 @@ def render_site(deck, *, preview=False):
     return licensed_html(template.replace("%%EXERCISE_DATA%%", encoded))
 
 
+def render_author(deck):
+    template = (ROOT / "web" / "author.html").read_text(encoding="utf8")
+    require(template.count("%%AUTHOR_DATA%%") == 1, "missing or duplicate author marker")
+    # These are public deck fields, not any draft entered in the author's browser.
+    config = {"ids": [d["id"] for d in deck], "orders": [d["order"] for d in deck],
+              "example": next((d for d in deck if d["stdout"] is not None), deck[0])}
+    data = (json.dumps(config, ensure_ascii=False, separators=(",", ":"))
+            .replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026"))
+    return licensed_html(template.replace("%%AUTHOR_DATA%%", data))
+
+
 def source(d):
     """Materialize, but never execute, a fragment as a complete translation unit."""
     omp = d["topic"] == "OpenMP"
@@ -257,6 +268,9 @@ def main(argv=None):
             c.add_argument("--force", action="store_true", help="replace an existing HTML output")
         if name == "worksheet":
             c.add_argument("--key", action="store_true", help="include solutions instead of blanks")
+    author = commands.add_parser("build-author", help="build the standalone exercise draft builder")
+    author.add_argument("-o", "--output", default="author.html")
+    author.add_argument("--force", action="store_true", help="replace an existing author HTML file")
     draft = commands.add_parser("preview", help="validate and preview a draft without modifying the deck")
     draft.add_argument("file", help="path to one exercise JSON file")
     draft.add_argument("-o", "--output", default="draft-preview.html")
@@ -284,6 +298,8 @@ def main(argv=None):
             if args.site:
                 require((ROOT / "index.html").read_text(encoding="utf8") == render_site(deck),
                         "stale index.html; run 'python3 laneproof.py build --force'")
+                require((ROOT / "author.html").read_text(encoding="utf8") == render_author(deck),
+                        "stale author.html; run 'python3 laneproof.py build-author --force'")
             print(f"OK: {len(deck)} exercises, {sum(d['stdout'] is not None for d in deck)} "
                   "with output checks. No C executed.")
         elif args.command == "list":
@@ -297,6 +313,8 @@ def main(argv=None):
             output_file(args.output, render_site(deck), args.force)
         elif args.command == "worksheet":
             output_file(args.output, worksheet(deck, args.key), args.force)
+        elif args.command == "build-author":
+            output_file(args.output, render_author(deck), args.force)
     except (OSError, Invalid) as exc:
         p.error(str(exc))
     except KeyboardInterrupt:

@@ -1,0 +1,316 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Laneproof contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Draft an exercise · Laneproof</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#183c3a;background:#f8f8f2;line-height:1.55;--line:#d5dfd8;--ink:#143a37;--green:#096756;--soft:#4d6866;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0}h1,h2,h3,p,pre{margin:0}h1{font-size:clamp(34px,5vw,51px);line-height:1.08;letter-spacing:-.05em}h2{font-size:22px;letter-spacing:-.03em}h3{font-size:17px}a{color:var(--green);text-underline-offset:3px}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:white;padding:9px 14px;border-radius:9px;font-weight:650;min-height:44px}button:hover:not(:disabled){border-color:var(--green)}button:disabled{opacity:.55;cursor:default}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a96a0c;outline-offset:2px}[hidden]{display:none!important}
+.wrap{max-width:1020px;margin:auto;padding:18px 26px 36px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding-bottom:17px;border-bottom:1px solid var(--line)}.top strong{font-size:24px;letter-spacing:-.06em}.top a{font-size:14px}.lead{padding:25px 0 20px}.kicker{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.1em;color:var(--green);margin-bottom:6px}.lead p:not(.kicker){margin-top:12px;max-width:60ch}.small{font-size:14px;color:var(--soft)}.sample{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}.sample button{font-size:14px}.box{background:white;border:1px solid var(--line);border-radius:14px;padding:19px;margin-top:16px;min-width:0}.box h2{margin-bottom:9px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.three{grid-template-columns:1.2fr 1fr .7fr}.field{min-width:0}.field.span{grid-column:1/-1}.field label{display:block;font-weight:650;margin-bottom:4px}.field label small{font-weight:400;color:var(--soft)}input:not([type=checkbox]),select,textarea{display:block;width:100%;min-width:0;border:1px solid #9eb6ae;border-radius:8px;background:#fbfcf9;padding:9px 10px;min-height:43px}textarea{resize:vertical;min-height:64px}.code{font:14px/1.62 var(--mono);min-height:126px;tab-size:4}.checkbox{display:flex;align-items:center;gap:9px;margin-top:14px;min-height:40px}.checkbox input{width:19px;height:19px;accent-color:var(--green)}.muted{font-size:13px;color:var(--soft)}.mode{background:#edf4ef;padding:10px 12px;border-radius:8px;margin:6px 0 11px}.trace-row{display:grid;grid-template-columns:minmax(64px,.34fr) minmax(0,1.38fr) minmax(0,1fr) auto;gap:9px;align-items:end;margin-bottom:10px}.trace-row button{font-size:13px}.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:17px 0 12px}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover:not(:disabled){background:#084f42}.messages{padding:13px 16px;margin:16px 0;border-radius:10px;border:1px solid #d3a39b;background:#fff3ef;color:#7c2f23}.messages a{color:#7c2f23}.messages ul{margin:4px 0;padding-left:24px}.ok{background:#e5f1e5;border-radius:9px;padding:10px 13px;color:#1d5b43}.preview-title{margin:4px 0 10px}.preview-code{font:14px/1.65 var(--mono);background:#102e31;color:#e2f3ef;border-radius:10px;padding:13px 15px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}.choices{display:grid;gap:8px;margin:10px 0}.choices button{text-align:left;overflow-wrap:anywhere}.choices button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #096756}.why{padding:10px 13px;background:#eaf3ee;border-radius:8px;margin:10px 0}.trace-preview{padding-left:22px}.trace-preview li{margin:6px 0;overflow-wrap:anywhere}.trace-preview code{overflow-wrap:anywhere}.stretch{padding-top:12px;border-top:1px solid var(--line);margin-top:12px}details summary{cursor:pointer}.footer{margin-top:25px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:620px){.wrap{padding:12px 15px 25px}.box{padding:15px}.three{grid-template-columns:repeat(2,minmax(0,1fr))}.three .wide-mobile{grid-column:1/-1}.trace-row{grid-template-columns:75px minmax(0,1fr)}.trace-row .trace-text{grid-column:1/-1;grid-row:2}.trace-row .trace-state{grid-column:1/-1;grid-row:3}.trace-row button{justify-self:end}.lead{padding-top:18px}}
+@media(max-width:360px){.fields{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:repeat(2,minmax(0,1fr))}.top a{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><strong>Laneproof</strong><a href="index.html">← Back to the lab</a></header>
+<main>
+<div class="lead">
+<p class="kicker">Contributor studio</p>
+<h1>Draft one exercise</h1>
+<p>Write the C fragment and explain the mistake a learner might make. The builder turns plain text into a draft JSON file you can review before adding it to the lab.</p>
+<p class="small">This page never runs code, submits work, or stores your draft. Keep original material only; don’t paste private code or course assessments.</p>
+<div class="sample"><button type="button" id="sample">Load a short C example</button><span id="sample-note" class="small" hidden>This is a template. Replace its code and reasoning before submitting anything.</span></div>
+</div>
+<noscript><p>Enable JavaScript to use this tool, or use the contributor guide’s terminal workflow.</p></noscript>
+<form id="draft" novalidate>
+<section class="box" aria-labelledby="essentials">
+<h2 id="essentials">1. Set up the exercise</h2>
+<div class="fields three">
+<div class="field wide-mobile"><label for="slug">File ID</label><input id="slug" placeholder="array-step" autocomplete="off" spellcheck="false" aria-describedby="id-help"><small class="muted" id="id-help">Lowercase letters, numbers, hyphens.</small></div>
+<div class="field"><label for="topic">Topic</label><select id="topic"><option>C</option><option>OpenMP</option></select></div>
+<div class="field"><label for="order">Order</label><input id="order" type="number" min="1" step="1" aria-describedby="order-help"><small class="muted" id="order-help">A free slot is suggested.</small></div>
+<div class="field span"><label for="title">Exercise title</label><input id="title" placeholder="A short, specific name"></div>
+<div class="field span"><label for="question">Question</label><textarea id="question" rows="2" placeholder="What gets printed, and why?"></textarea></div>
+<div class="field span"><label for="code">C code inside main</label><textarea id="code" class="code" rows="7" spellcheck="false" placeholder='int a[] = {2, 4, 6};&#10;printf("%d\n", a[1]);' aria-describedby="code-help"></textarea><small id="code-help" class="muted">Up to 32 lines of 100 characters. Use spaces, not tabs. Leave out the includes and main wrapper.</small></div>
+</div>
+</section>
+<section class="box" aria-labelledby="answer-head">
+<h2 id="answer-head">2. Explain the answers</h2>
+<label class="checkbox"><input id="reasoning" type="checkbox">Reasoning only (no exact stdout)</label>
+<p class="mode small" id="answer-help">For exact output, enter the one line that prints, without its newline. For races or unspecified ordering, use reasoning only.</p>
+<div class="fields">
+<div class="field"><label for="answer">Correct choice</label><input id="answer" aria-describedby="answer-help"></div>
+<div class="field"><label for="answer-why">Why it’s correct</label><textarea id="answer-why" rows="2"></textarea></div>
+<div class="field"><label for="wrong-one">Plausible wrong choice</label><input id="wrong-one"></div>
+<div class="field"><label for="wrong-one-why">Why it’s wrong</label><textarea id="wrong-one-why" rows="2"></textarea></div>
+<div class="field"><label for="wrong-two">Another wrong choice <small>(optional)</small></label><input id="wrong-two"></div>
+<div class="field"><label for="wrong-two-why">Why that’s wrong <small>(if supplied)</small></label><textarea id="wrong-two-why" rows="2"></textarea></div>
+<div class="field"><label for="position">Correct choice position</label><select id="position"><option value="1">First</option><option value="2" selected>Second</option><option value="3">Third (needs two wrong choices)</option></select></div>
+<div class="field"><label for="hint">Hint without the answer</label><textarea id="hint" rows="2"></textarea></div>
+</div>
+</section>
+<section class="box" aria-labelledby="trace-head">
+<h2 id="trace-head">3. Trace and vary it</h2>
+<p class="small">Trace at least two steps. Line numbers start at 1 in the code above. For OpenMP, explain logical states rather than inventing a worker order.</p>
+<div id="trace-fields" class="fields" style="display:block"></div>
+<button type="button" id="add-step">Add a trace step</button>
+<div class="fields">
+<div class="field"><label for="challenge">Small change to try</label><textarea id="challenge" rows="2"></textarea></div>
+<div class="field"><label for="solution">What changes and why</label><textarea id="solution" rows="2"></textarea></div>
+</div>
+</section>
+<div id="errors" class="messages" tabindex="-1" role="alert" hidden><h2>Check these fields</h2><ul id="error-list"></ul></div>
+<div class="actions"><button class="primary" type="submit">Preview and check</button><button id="download" type="button" disabled>Download draft JSON</button></div>
+<p id="status" class="small" role="status" aria-live="polite">The project’s Python validator remains the final check before adding a draft.</p>
+</form>
+<section id="preview" class="box" aria-labelledby="preview-title" tabindex="-1" hidden>
+<p class="kicker">Learner preview</p>
+<h2 id="preview-title" class="preview-title"></h2>
+<pre id="preview-code" class="preview-code"></pre>
+<p id="preview-question" class="preview-title"></p>
+<div id="preview-choices" class="choices"></div>
+<p id="preview-feedback" class="why" role="status" aria-live="polite" hidden></p>
+<details id="preview-hint"><summary>Hint</summary><p id="hint-text"></p></details>
+<details id="preview-trace"><summary>Trace and variation</summary><ol id="trace-text" class="trace-preview"></ol>
+<div class="stretch"><strong id="preview-challenge"></strong><p id="preview-solution"></p></div>
+</details>
+<div class="actions"><button type="button" id="download-reviewed">Download this draft</button></div>
+</section>
+</main>
+<footer class="footer small">Review your work before sharing. <a href="https://github.com/OxygenPops/laneproof/blob/main/CONTRIBUTING.md">Contributor guide</a></footer>
+</div>
+<script id="author-data" type="application/json">{"ids":["offset-window","cursor-or-value","stride-sum","partial-tiles","guarded-read","row-stride","chunk-owners","local-copies","shared-update","seeded-reduction","logical-last","fence-between-phases","atomic-ticket","collapsed-grid"],"orders":[10,20,30,40,50,60,70,80,90,100,110,120,130,140],"example":{"id":"offset-window","order":10,"topic":"C","title":"A shifted window","question":"What pair reaches printf?","code":"int a[] = {4, 7, 2, 9};\nint *p = a + 1;\np[1] += *p;\nprintf(\"%d %d\\n\", a[2], *p);","choices":[["9 7","The write changes a[2]. The pointer still points at a[1]."],["7 9","The values are in the opposite order: a[2] is printed first."],["2 7","p[1] is a slot in a, not a detached copy. Its value changes."]],"answer":1,"hint":"Give the pointer a starting index. Indexing from p adds to that offset.","trace":[[1,"Number the elements from zero.","a = [4, 7, 2, 9]"],[2,"Move one element past the start. The star reads the value there.","p → a[1] · *p = 7"],[3,"One more element over is a[2]. Add 7 to its old value, 2.","a = [4, 7, 9, 9]"],[4,"Read the changed element, then the one under p.","9 7"]],"challenge":"Rewrite the update without p.","solution":"Use a[2] += a[1]; the pointer merely changes the index origin.","stdout":"9 7"}}</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const form = byId("draft");
+const known = JSON.parse(byId("author-data").textContent);
+const existingIds = new Set(known.ids), existingOrders = new Set(known.orders);
+const legalText = value => value.length > 0 && !/[\u0000-\u0009\u000b-\u001f\u007f]/u.test(value);
+let nextOrder = Math.max(0, ...known.orders) + 10;
+if (!Number.isSafeInteger(nextOrder)) {
+  nextOrder = 10;
+  while (existingOrders.has(nextOrder)) nextOrder += 10;
+}
+byId("order").value = String(nextOrder);
+const read = id => byId(id).value.trim();
+const node = (tag, text) => {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+let ready = null, serial = 0;
+byId("status").textContent = "Check your draft, then download the JSON when it’s ready.";
+
+function invalidate() {
+  ready = null;
+  byId("preview").hidden = true;
+  byId("download").disabled = true;
+  byId("errors").hidden = true;
+  form.querySelectorAll("[aria-invalid]").forEach(n => n.removeAttribute("aria-invalid"));
+  byId("status").textContent = "There are unsaved changes. Select Preview and check.";
+}
+
+function renumber() {
+  const rows = Array.from(byId("trace-fields").children);
+  rows.forEach((row, i) => {
+    row.setAttribute("role","group");
+    row.setAttribute("aria-label","Trace step " + (i + 1));
+    row.querySelector("[data-role=trace-line]").previousElementSibling.textContent = "Line number";
+    row.lastElementChild.setAttribute("aria-label","Remove trace step " + (i + 1));
+    row.lastElementChild.disabled = rows.length <= 2;
+  });
+  byId("add-step").disabled = rows.length >= 12;
+}
+
+function addStep(values = ["", "", ""], focus = true) {
+  if (byId("trace-fields").childElementCount >= 12) return;
+  const row = node("div");
+  row.className = "trace-row";
+  serial++;
+  [["trace-line", "Line", "number"], ["trace-text", "What happens", "text"],
+   ["trace-state", "State after that line", "text"]].forEach(([role, caption, type], i) => {
+    const fragment = node("div"), label = node("label", caption), input = node("input");
+    fragment.className = "field " + role;
+    input.type = type; input.id = role + "-" + serial; input.dataset.role = role;
+    if (type === "number") { input.min = "1"; input.step = "1"; }
+    label.htmlFor = input.id; input.value = String(values[i]);
+    fragment.append(label, input); row.append(fragment);
+  });
+  const remove = node("button","Remove");
+  remove.type = "button";
+  remove.onclick = () => {
+    if (byId("trace-fields").childElementCount > 2) { row.remove(); renumber(); invalidate(); byId("add-step").focus(); }
+  };
+  row.append(remove);
+  byId("trace-fields").append(row);
+  renumber();
+  if (focus) { invalidate(); row.querySelector("input").focus(); }
+}
+addStep(undefined,false);
+addStep(undefined,false);
+byId("add-step").onclick = () => addStep();
+
+function fillExample() {
+  if (form.dataset.edited === "true" && !window.confirm("Replace this draft with the example?")) return;
+  const d = known.example, correct = d.choices[d.answer-1], wrong = d.choices.filter((_,i) => i !== d.answer-1);
+  let slug = "draft-" + d.id.slice(0,35), bump = 1;
+  while (existingIds.has(slug)) slug = "draft-" + d.id.slice(0,35) + "-" + bump++;
+  const entries = {
+    slug, topic:d.topic, order:nextOrder, title:d.title, question:d.question, code:d.code, hint:d.hint,
+    answer:correct[0], "answer-why":correct[1], "wrong-one":wrong[0][0], "wrong-one-why":wrong[0][1],
+    "wrong-two":wrong[1]?.[0] ?? "", "wrong-two-why":wrong[1]?.[1] ?? "", position:d.answer > 3 ? 2 : d.answer,
+    challenge:d.challenge, solution:d.solution,
+  };
+  Object.entries(entries).forEach(([id,value]) => { byId(id).value = String(value); });
+  byId("reasoning").checked = d.stdout === null;
+  byId("trace-fields").replaceChildren();
+  d.trace.forEach(step => addStep(step,false));
+  byId("sample-note").hidden = false;
+  form.dataset.edited = "false";
+  invalidate(); byId("slug").focus();
+}
+byId("sample").onclick = fillExample;
+form.oninput = () => { form.dataset.edited = "true"; invalidate(); };
+
+function collect() {
+  const errors = [];
+  const bad = (id,message) => { errors.push([id,message]); };
+  const text = (id,label,optional=false) => {
+    const value = read(id);
+    if ((!optional || value !== "") && !legalText(value)) bad(id,label + ": enter text without tabs or control characters.");
+    return value;
+  };
+  const id = read("slug"), order = Number(read("order")), topic = read("topic");
+  if (!/^[a-z][a-z0-9-]{1,47}$/.test(id)) bad("slug","File ID: use 2–48 lowercase letters, digits or hyphens, starting with a letter.");
+  else if (existingIds.has(id)) bad("slug","File ID: this is already used in the Laneproof deck.");
+  if (!Number.isSafeInteger(order) || order < 1) bad("order","Order: enter a positive whole number.");
+  else if (existingOrders.has(order)) bad("order","Order: that slot is already in use.");
+  if (!["C","OpenMP"].includes(topic)) bad("topic","Topic: choose C or OpenMP.");
+  const title = text("title","Exercise title"), question = text("question","Question"), code = text("code","Code");
+  const codeLines = code.split("\n");
+  if (codeLines.length > 32 || codeLines.some(line => [...line].length > 100) || /[\u0085\u2028\u2029]/u.test(code))
+    bad("code","Code: enter up to 32 lines, each at most 100 characters, using ordinary line breaks.");
+  const answer = text("answer","Correct choice"), why = text("answer-why","Correct feedback");
+  const choices = [[text("wrong-one","Wrong choice"),text("wrong-one-why","Wrong choice feedback")]];
+  const secondWrong = text("wrong-two","Second wrong choice",true), secondWhy = text("wrong-two-why","Second wrong choice feedback",true);
+  if (secondWrong || secondWhy) {
+    if (!secondWrong) bad("wrong-two","Second wrong choice: add the missing choice or remove its feedback.");
+    if (!secondWhy) bad("wrong-two-why","Second wrong choice: add feedback or leave both optional fields blank.");
+    choices.push([secondWrong,secondWhy]);
+  }
+  const position = Number(read("position"));
+  if (![1,2,3].includes(position) || position > choices.length + 1) bad("position","Correct choice position: select a position that exists.");
+  choices.splice(position-1,0,[answer,why]);
+  const labels = new Set();
+  choices.forEach(([label]) => {
+    const folded = label.toLowerCase();
+    if (folded && labels.has(folded)) bad("answer","Choice labels must all differ.");
+    labels.add(folded);
+  });
+  const trace = Array.from(byId("trace-fields").children,(row,i) => {
+    const [line,explain,state] = row.querySelectorAll("input");
+    const n = Number(line.value);
+    if (!Number.isInteger(n) || n < 1 || n > codeLines.length) bad(line.id,"Trace step " + (i+1) + ": enter a line number in the code.");
+    return [n, text(explain.id,"Trace step " + (i+1) + " explanation"), text(state.id,"Trace step " + (i+1) + " state")];
+  });
+  if (trace.length < 2 || trace.length > 12) bad("add-step","Trace: use from 2 to 12 steps.");
+  const hint = text("hint","Hint"), challenge = text("challenge","Small change"), solution = text("solution","Change explanation");
+  return {errors, draft:{id,order,topic,title,question,code,choices,answer:position,hint,trace,challenge,solution,
+    stdout:byId("reasoning").checked ? null : answer}};
+}
+
+function display(d) {
+  byId("preview-title").textContent = d.title;
+  byId("preview-code").textContent = d.code;
+  byId("preview-question").textContent = d.question;
+  byId("hint-text").textContent = d.hint;
+  byId("preview-hint").open = byId("preview-trace").open = false;
+  byId("preview-feedback").hidden = true;
+  byId("preview-choices").replaceChildren();
+  d.choices.forEach(([label,feedback],i) => {
+    const b = node("button", String.fromCharCode(65+i) + ". " + label);
+    b.type = "button";
+    b.setAttribute("aria-pressed","false");
+    b.onclick = () => {
+      Array.from(byId("preview-choices").children).forEach(x => x.setAttribute("aria-pressed",String(x === b)));
+      byId("preview-feedback").hidden = false;
+      byId("preview-feedback").textContent = (i + 1 === d.answer ? "Correct. " : "Not quite. ") + feedback;
+    };
+    byId("preview-choices").append(b);
+  });
+  byId("trace-text").replaceChildren(...d.trace.map(([line,why,state]) => {
+    const item = node("li","Line " + line + ": " + why + " ");
+    item.append(node("code",state)); return item;
+  }));
+  byId("preview-challenge").textContent = d.challenge;
+  byId("preview-solution").textContent = d.solution;
+  byId("preview").hidden = false;
+  byId("preview").focus();
+}
+
+form.onsubmit = event => {
+  event.preventDefault();
+  invalidate();
+  const {errors,draft} = collect();
+  if (errors.length) {
+    const items = errors.map(([id,message]) => {
+      const item = node("li"), link = node("a",message);
+      link.href = "#" + id;
+      link.onclick = event => {
+        event.preventDefault(); byId(id).focus(); byId(id).scrollIntoView({block:"center"});
+      };
+      byId(id).setAttribute("aria-invalid","true");
+      item.append(link); return item;
+    });
+    byId("error-list").replaceChildren(...items);
+    byId("errors").hidden = false; byId("errors").focus();
+    byId("status").textContent = "Resolve the highlighted fields to download a draft.";
+    return;
+  }
+  ready = draft;
+  byId("download").disabled = false;
+  byId("status").textContent = "Draft shape checked. Check the reasoning, then download your JSON.";
+  display(draft);
+};
+function downloadDraft() {
+  if (!ready) return;
+  const file = new Blob([JSON.stringify(ready,null,2) + "\n"],{type:"application/json"});
+  const url = URL.createObjectURL(file), a = node("a");
+  a.href = url; a.download = ready.id + ".json";
+  document.body.append(a); a.click(); a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url),1000);
+  byId("status").textContent = "Downloaded " + ready.id + ".json. Nothing was submitted.";
+}
+byId("download").onclick = byId("download-reviewed").onclick = downloadDraft;
+</script>
+</body>
+</html>

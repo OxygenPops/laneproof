@@ -9,6 +9,10 @@ The best additions teach a misconception that a compiler run cannot explain by i
 
 ## Add one exercise
 
+**No-install route:** [Open the browser draft builder](https://oxygenpops.github.io/laneproof/author.html). Enter plain C, your choices, at least two state changes, and a variation. Preview it, then download your JSON. The builder keeps your text in the page until you download it; it does not run C or submit anything. Once you have a JSON draft, follow steps 4 and 5 below.
+
+**Manual route:**
+
 1. Copy [offset-window.json](exercises/offset-window.json) for an exact output, or [atomic-ticket.json](exercises/atomic-ticket.json) for a reasoning question, **outside** the `exercises/` directory. Use a new lowercase slug as the filename and `id`, and a unique positive `order`. Leave existing order values stable.
 2. Write an original fragment that fits inside `main`. The generator includes `stdio.h`, and for OpenMP it adds `omp.h` and calls `omp_set_dynamic(0)`. Use small values, valid array indices and explicit team sizes. Do not read files, touch the network, invoke processes, use uncontrolled loops or request more than six threads.
 3. Predict the result **before** running anything. Explain each plausible wrong answer. Number the code lines from 1, excluding the wrapper. Add at least two trace states and a useful variation.
@@ -20,11 +24,12 @@ python3 laneproof.py preview your-exercise.json
 
 Add `--force` to refresh your preview. It is clearly marked as a draft, does not save answers or offer public reporting, and does not change the deck. If there is an error, the command identifies the draft file and the first failing check.
 
-5. Once it reads well, move the JSON into `exercises/`, check the combined deck, and regenerate the app. Include the JSON and rebuilt `index.html` in a focused pull request; leave out `draft-preview.html`.
+5. Once it reads well, move the JSON into `exercises/`, check the combined deck, and regenerate the app. Include the JSON, rebuilt `index.html`, and rebuilt `author.html` in a focused pull request; leave out `draft-preview.html`.
 
 ```sh
 python3 laneproof.py check
 python3 laneproof.py build --force
+python3 laneproof.py build-author --force
 python3 laneproof.py check --site
 python3 -m unittest discover -s tests -v
 ```
