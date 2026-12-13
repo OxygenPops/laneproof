@@ -1,0 +1,49 @@
+{
+  "id": "partial-tiles",
+  "order": 40,
+  "topic": "C",
+  "title": "One short tile",
+  "question": "How many complete and total tiles are printed?",
+  "code": "int n = 14, width = 4;\nint full = n / width;\nint tiles = full + (n % width != 0);\nprintf(\"%d %d\\n\", full, tiles);",
+  "choices": [
+    [
+      "3 3",
+      "The remainder is nonzero, so the final short tile counts."
+    ],
+    [
+      "4 4",
+      "Integer division truncates the positive quotient to 3."
+    ],
+    [
+      "3 4",
+      "Three full tiles fit. Two more elements require a fourth tile."
+    ]
+  ],
+  "answer": 3,
+  "hint": "A comparison in C produces either 0 or 1. Find the remainder first.",
+  "trace": [
+    [
+      1,
+      "Four elements fit per tile.",
+      "n = 14 · width = 4"
+    ],
+    [
+      2,
+      "Integer division counts only complete groups.",
+      "full = 3"
+    ],
+    [
+      3,
+      "Two elements remain. The comparison is true, which contributes 1.",
+      "tiles = 3 + 1"
+    ],
+    [
+      4,
+      "The two counts answer different questions.",
+      "3 4"
+    ]
+  ],
+  "challenge": "Set n to 12. Does the formula create an empty tile?",
+  "solution": "No. The remainder is zero, so both values are 3. This idiom also avoids adding width - 1 to a potentially large n.",
+  "stdout": "3 4"
+}

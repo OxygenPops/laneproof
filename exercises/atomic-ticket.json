@@ -1,0 +1,49 @@
+{
+  "id": "atomic-ticket",
+  "order": 130,
+  "topic": "OpenMP",
+  "title": "Tickets without a queue",
+  "question": "What does synchronization guarantee about the two tickets?",
+  "code": "int next = 0, ticket[2];\n#pragma omp parallel num_threads(2)\n{\n    int t = omp_get_thread_num();\n    #pragma omp atomic capture\n    ticket[t] = next++;\n}\nprintf(\"%d %d\\n\", ticket[0], ticket[1]);",
+  "choices": [
+    [
+      "Always 0 1",
+      "Thread numbers do not determine the order in which atomic updates occur."
+    ],
+    [
+      "A data race on next",
+      "Atomic capture protects the access to next. ticket elements have distinct writers."
+    ],
+    [
+      "Either 0 1 or 1 0",
+      "The two old values are distinct. Which thread claims 0 is not specified."
+    ]
+  ],
+  "answer": 3,
+  "hint": "Atomicity guarantees indivisible updates. Does it also choose the first thread?",
+  "trace": [
+    [
+      1,
+      "Both workers will use one shared ticket counter.",
+      "next = 0"
+    ],
+    [
+      5,
+      "The first atomic operation captures the old 0 and advances the counter.",
+      "winner gets 0 · next = 1"
+    ],
+    [
+      6,
+      "The other operation captures the old 1 and advances again.",
+      "other gets 1 · next = 2"
+    ],
+    [
+      8,
+      "Either worker can win. This nondeterminism is well-defined, unlike the sum race.",
+      "0 1 or 1 0"
+    ]
+  ],
+  "challenge": "What if the only print is the value of next after the join?",
+  "solution": "Both increments complete once, so next is 2. The identity of the first worker no longer matters.",
+  "stdout": null
+}

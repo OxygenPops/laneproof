@@ -1,0 +1,54 @@
+{
+  "id": "local-copies",
+  "order": 80,
+  "topic": "OpenMP",
+  "title": "Separate starting values",
+  "question": "What are the outer value and the two saved results?",
+  "code": "int x = 5, out[2];\n#pragma omp parallel num_threads(2) firstprivate(x)\n{\n    int t = omp_get_thread_num();\n    x += 2 * t;\n    out[t] = x;\n}\nprintf(\"%d %d %d\\n\", x, out[0], out[1]);",
+  "choices": [
+    [
+      "5 5 7",
+      "Both copies start at 5. Neither writes back to the outer x."
+    ],
+    [
+      "7 5 7",
+      "firstprivate never selects a thread to copy back on exit."
+    ],
+    [
+      "5 0 2",
+      "The original initializes both copies. They do not start at zero."
+    ]
+  ],
+  "answer": 1,
+  "hint": "Keep three boxes for x: one outside and one inside each implicit task.",
+  "trace": [
+    [
+      1,
+      "The outer integer exists before the team forms.",
+      "outer x = 5"
+    ],
+    [
+      2,
+      "Each task receives its own initialized copy.",
+      "T0 x = 5 · T1 x = 5"
+    ],
+    [
+      5,
+      "T0 adds 0. T1 adds 2. These writes target different objects.",
+      "T0 x = 5 · T1 x = 7"
+    ],
+    [
+      6,
+      "The shared array receives one writer per element.",
+      "out = [5, 7]"
+    ],
+    [
+      8,
+      "The original integer keeps its old value.",
+      "5 5 7"
+    ]
+  ],
+  "challenge": "If t is replaced by t + 1 only in the arithmetic, what prints?",
+  "solution": "The two increments are 2 and 4. The result is 5 7 9.",
+  "stdout": "5 5 7"
+}

@@ -1,2 +1,67 @@
-# laneproof
-Offline C and OpenMP practice lab: predict program output, trace state, and explore thread schedules.
+# Laneproof
+
+**Predict an output. Trace the state. Change one line.** An offline lab for learning C and OpenMP without an IDE, a GPU, or a working compiler.
+
+Start with [index.html](index.html): download the file and open it in a browser with JavaScript enabled. It contains the entire practice deck and schedule lab. If a preview shows only text, save the file first and open the saved copy with a browser. No login, external assets, analytics or network requests. Progress is local to a browser when storage is available.
+
+An example: with **8 iterations, 3 threads and a static chunk of 2**, which worker gets iteration 6?
+
+```text
+Iteration   0  1  2  3  4  5  6  7
+Thread      0  0  1  1  2  2  0  0
+```
+
+The fourth chunk wraps to thread 0. Try changing the chunk to 1 in **Schedule lab**, then select an iteration to see the arithmetic. Assignment is not finish order. This tool models an explicit static chunk size; it does not infer a schedule for an unspecified chunk, a dynamic schedule, or a smaller-than-requested team.
+
+## What you can do
+
+- **Practice.** Fourteen original exercises cover pointer arithmetic, array traversal, integer division, guarding a read, multidimensional arrays and eight parallel examples. See where a wrong prediction came from, step through the highlighted lines, reveal a variation, and retry missed items.
+- **Run an experiment.** Compare all 1,152 scheduler settings against an OpenMP runtime, or inspect the C file behind one prediction. Twelve examples have exact output checks. The data race and atomic ordering question are reasoning-only: an observed output would not establish the guarantee.
+- **Teach a section.** Generate a printable worksheet and matching answer key, or an offline interactive mini-deck for a workshop. The practice HTML intentionally includes solutions; it is not a secure exam format.
+
+## Terminal quick start
+
+Run from this directory with Python 3.10 or later. The CLI uses only the standard library. On Windows, substitute `py -3` for `python3` where appropriate. Select a UTF-8 terminal for the trace symbols.
+
+```sh
+python3 laneproof.py list
+python3 laneproof.py play --id offset-window
+python3 laneproof.py play --topic OpenMP --count 4 --seed 42
+python3 laneproof.py schedule -n 8 -t 3 -c 2
+python3 laneproof.py source chunk-owners
+```
+
+In a quiz, type the **number** of your answer. Use `h` for a hint or `q` to stop. The CLI displays C as text; it does not execute exercises. The `source` command prints a complete C translation unit, even for reasoning-only questions. Do not compile a data-race example as an answer test.
+
+## Instructor workflow
+
+Keep the seed, topic, count, Python version and deck revision the same for both printouts. Open the files in a browser to print or save as PDF.
+
+```sh
+python3 laneproof.py worksheet --topic OpenMP --seed 7 --count 3 -o learners.html
+python3 laneproof.py worksheet --topic OpenMP --seed 7 --count 3 --key -o instructor.html
+python3 laneproof.py build --topic OpenMP --seed 7 --count 3 -o workshop.html
+```
+
+Review the worksheet before sharing it. A learner copy has no answer key, but the teacher file and interactive lab do. To repeat a command for an existing HTML file, add `--force`.
+
+## Verify a checkout
+
+```sh
+python3 laneproof.py check --site
+python3 -m unittest discover -s tests -v
+```
+
+Only after reviewing the checkout, you can opt in to compile and run its C code locally with GCC and the OpenMP runtime:
+
+```sh
+python3 tools/prove.py --trust-code
+```
+
+The verifier compiles deterministic examples with warnings as errors at `-O0` and `-O2` and checks the schedule mapping with teams of 1–6 threads. Use `--c-only` if OpenMP is unavailable. It is **not a sandbox**. For test details and limitations see [Verification](docs/VERIFICATION.md).
+
+## Contribute
+
+A new lesson is one JSON file plus the regenerated HTML. Start with [the contributor walkthrough](CONTRIBUTING.md) or [open design work](docs/ROADMAP.md). Report a wrong answer with the exercise ID, the disputed step and the relevant language rule. Reproducible explanations matter more than a single compiler run.
+
+**License:** [MIT](LICENSE). The examples and instructional prose are original, AI-assisted material for this project. It is independent of any institution or course. Sources for the language rules are in [Semantics](docs/SEMANTICS.md).

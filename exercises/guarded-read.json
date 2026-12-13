@@ -1,0 +1,54 @@
+{
+  "id": "guarded-read",
+  "order": 50,
+  "topic": "C",
+  "title": "The boundary check",
+  "question": "What gets printed when every entry is positive?",
+  "code": "int a[] = {2, 4, 6};\nint i = 0;\nwhile (i < 3 && a[i] > 0)\n    ++i;\nprintf(\"%d\\n\", i);",
+  "choices": [
+    [
+      "3",
+      "The left side becomes false before a[3] can be read."
+    ],
+    [
+      "2",
+      "Two is the last valid index, not the value i keeps after the loop."
+    ],
+    [
+      "Out-of-bounds read",
+      "Short-circuit evaluation prevents the fourth read in this order."
+    ]
+  ],
+  "answer": 1,
+  "hint": "With &&, the right operand is evaluated only if the left operand is true.",
+  "trace": [
+    [
+      2,
+      "Begin at the first valid position.",
+      "i = 0"
+    ],
+    [
+      3,
+      "At indices 0, 1 and 2, both checks succeed.",
+      "2 > 0 · 4 > 0 · 6 > 0"
+    ],
+    [
+      4,
+      "The third iteration advances beyond the final valid index.",
+      "i = 3"
+    ],
+    [
+      3,
+      "The bounds check fails. No element at index 3 is read.",
+      "false && skipped"
+    ],
+    [
+      5,
+      "The final index equals the number of positive entries here.",
+      "3"
+    ]
+  ],
+  "challenge": "Could you put a[i] > 0 before i < 3?",
+  "solution": "No. For this input that would evaluate a[3], which is outside the array. Test the bound first.",
+  "stdout": "3"
+}

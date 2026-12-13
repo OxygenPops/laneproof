@@ -1,0 +1,17 @@
+# Checking the lab
+
+## Standard library
+
+Run `python3 laneproof.py check --site` and `python3 -m unittest discover -s tests -v`. The tests exercise CLI input and output, hint and retry behavior where applicable, malformed decks, duplicate identifiers and order values, worksheet/answer-key matching, HTML escaping, file overwrite protection, opt-in boundaries and a second scheduler calculation.
+
+## Optional native checks
+
+Review all executable content first. Run `python3 tools/prove.py --trust-code` with GCC plus libgomp. A temporary directory holds compiler inputs and binaries. Deterministic examples are tested under two optimization levels, with an exact line-and-newline comparison. This verifier uses timeouts and no shell invocation, but it runs code with your permissions and **does not isolate malicious code**. Do not run it on untrusted submissions.
+
+The benchmark varies `n` from 1 to 24, team size from 1 to 6 and chunk size from 1 to 8. It records the owner of every iteration and compares these to the CLI model. The browser test independently compares its displayed assignment to the CLI model. Only the scheduling model spans these 1,152 cases; each quiz exercise uses the constants shown in that exercise.
+
+## Optional browser checks
+
+Install Playwright for Python and a compatible Chromium in your own development environment, then run `python3 tests/browser_smoke.py --chromium /path/to/chromium`. The test loads the local file at 390 × 844 and 1280 × 900, exercises answer feedback, saved answers, trace highlights, retry, reset and schedule controls, compares all assignment maps and checks for external requests. Pass `--screenshots existing-directory` to save local diagnostic screenshots. Browser tooling is optional and is not a runtime dependency.
+
+No live GitHub workflow, physical phone, Safari or screen reader is required by the local suite. A Chromium test at a mobile viewport does not establish device-specific compatibility. The workflow uses pull-request events with read-only repository contents, no persisted checkout credentials, and no native compilation. Review workflow changes carefully before authorizing additional steps.

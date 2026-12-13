@@ -1,0 +1,49 @@
+{
+  "id": "cursor-or-value",
+  "order": 20,
+  "topic": "C",
+  "title": "Move or mutate?",
+  "question": "Which three values are printed?",
+  "code": "int v[] = {3, 8, 5};\nint *p = v;\nint saved = *p++;\n(*p)++;\nprintf(\"%d %d %d\\n\", saved, v[0], v[1]);",
+  "choices": [
+    [
+      "3 4 8",
+      "This would follow a single (*p)++ on the first element, not both lines."
+    ],
+    [
+      "8 3 9",
+      "Postfix ++ yields the old address before moving. saved reads the first element."
+    ],
+    [
+      "3 3 9",
+      "The cursor moves on line 3; line 4 changes the newly selected element."
+    ]
+  ],
+  "answer": 3,
+  "hint": "Postfix ++ binds more tightly than unary *. Parentheses can override that grouping.",
+  "trace": [
+    [
+      2,
+      "The cursor initially selects the first slot.",
+      "p → v[0]"
+    ],
+    [
+      3,
+      "Read through the old pointer, then advance it by one slot before the next statement.",
+      "saved = 3 · p → v[1]"
+    ],
+    [
+      4,
+      "Parentheses put the increment on the pointed-to integer, not the pointer.",
+      "v = [3, 9, 5]"
+    ],
+    [
+      5,
+      "saved is a copy; it does not track later changes.",
+      "3 3 9"
+    ]
+  ],
+  "challenge": "Replace *p++ with (*p)++ on line 3. What changes?",
+  "solution": "The pointer stays at v[0]. Both increments target it; the output is 3 5 8.",
+  "stdout": "3 3 9"
+}

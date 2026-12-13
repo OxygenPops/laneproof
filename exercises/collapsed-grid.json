@@ -1,0 +1,49 @@
+{
+  "id": "collapsed-grid",
+  "order": 140,
+  "topic": "OpenMP",
+  "title": "Flatten a grid",
+  "question": "Which worker owns cells (0,2), (1,0) and (1,2)?",
+  "code": "int who[2][3];\n#pragma omp parallel for collapse(2) num_threads(2) schedule(static, 2)\nfor (int r = 0; r < 2; ++r)\n    for (int c = 0; c < 3; ++c)\n        who[r][c] = omp_get_thread_num();\nprintf(\"%d %d %d\\n\", who[0][2], who[1][0], who[1][2]);",
+  "choices": [
+    [
+      "1 1 0",
+      "Flattening produces logical positions 2, 3 and 5. The chunk owners are 1, 1 and 0."
+    ],
+    [
+      "0 1 1",
+      "That would assign each whole row to a separate worker. Here the chunk crosses rows."
+    ],
+    [
+      "0 1 0",
+      "The chunk size is 2, so positions 2 and 3 belong to the same worker."
+    ]
+  ],
+  "answer": 1,
+  "hint": "Label each cell with its zero-based logical iteration: 3 * r + c.",
+  "trace": [
+    [
+      2,
+      "collapse(2) lets the two loops form one six-iteration space.",
+      "2 × 3 = 6"
+    ],
+    [
+      4,
+      "Number the cells in original nested-loop order.",
+      "[0,1,2] [3,4,5]"
+    ],
+    [
+      5,
+      "The middle two-iteration chunk crosses the row boundary.",
+      "T0: 0,1 · T1: 2,3 · T0: 4,5"
+    ],
+    [
+      6,
+      "Lookup the requested cells using their logical indices.",
+      "1 1 0"
+    ]
+  ],
+  "challenge": "Keep collapse(2) and change the chunk size to 3.",
+  "solution": "Each three-element row now forms a whole chunk. The selected cells print 0 1 1.",
+  "stdout": "1 1 0"
+}

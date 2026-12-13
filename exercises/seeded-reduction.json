@@ -1,0 +1,49 @@
+{
+  "id": "seeded-reduction",
+  "order": 100,
+  "topic": "OpenMP",
+  "title": "A head start",
+  "question": "What is the final sum after combining the private copies?",
+  "code": "int sum = 7;\n#pragma omp parallel for num_threads(2) schedule(static, 1) reduction(+:sum)\nfor (int i = 1; i <= 4; ++i)\n    sum += i;\nprintf(\"%d\\n\", sum);",
+  "choices": [
+    [
+      "10",
+      "The original accumulator still participates once in the final combination."
+    ],
+    [
+      "24",
+      "The two private sums start at the additive identity, not at 7."
+    ],
+    [
+      "17",
+      "The initial 7 and the four contributions are combined exactly once."
+    ]
+  ],
+  "answer": 3,
+  "hint": "Distinguish the original value from the initializer for a private + reduction.",
+  "trace": [
+    [
+      1,
+      "The original accumulator has a nonzero head start.",
+      "sum = 7"
+    ],
+    [
+      2,
+      "Private integer addition accumulators start at zero.",
+      "T0 = 0 · T1 = 0"
+    ],
+    [
+      4,
+      "With chunks of one, the odd and even loop values go to different threads.",
+      "T0 = 1 + 3 · T1 = 2 + 4"
+    ],
+    [
+      5,
+      "Combine the two contributions with the original once.",
+      "7 + 4 + 6 = 17"
+    ]
+  ],
+  "challenge": "Set sum to zero and request four workers.",
+  "solution": "Each contribution is still counted once. The answer is 10, regardless of the partition.",
+  "stdout": "17"
+}

@@ -1,0 +1,194 @@
+"""No network, browser, compiler or third-party packages required."""
+import copy
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import laneproof as lp  # noqa: E402
+
+
+class Headings(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.items = []
+        self.capture = False
+
+    def handle_starttag(self, tag, attrs):
+        self.capture = tag == "h2"
+
+    def handle_endtag(self, tag):
+        self.capture = False
+
+    def handle_data(self, text):
+        if self.capture:
+            self.items.append(text)
+
+
+def cli(*args, stdin="", success=True):
+    p = subprocess.run([sys.executable, "-B", str(ROOT / "laneproof.py"), *args],
+                       input=stdin, text=True, capture_output=True, timeout=8)
+    if (p.returncode == 0) != success:
+        raise AssertionError(f"{args}: {p.returncode}: {p.stderr} {p.stdout}")
+    return p.stdout if success else p.stderr
+
+
+class Content(unittest.TestCase):
+    def setUp(self):
+        self.cards = lp.load_deck()
+
+    def test_order(self):
+        orders = [d["order"] for d in self.cards]
+        self.assertEqual(sorted(set(orders)), orders)
+        self.assertEqual(set(d["topic"] for d in self.cards), set(lp.TOPICS))
+
+    def test_reject_malformed_cards(self):
+        card = self.cards[0]
+        for field, bad in [
+            ("id", "wrong-id"), ("order", True), ("topic", "Ruby"), ("answer", 0),
+            ("answer", True), ("choices", [["x", "a"], ["X", "b"]]),
+            ("title", "\t"), ("code", "a"*101), ("challenge", None),
+            ("trace", [[1, "x", "y"], [99, "x", "y"]]), ("stdout", "wrong"),
+        ]:
+            with self.subTest(field=field, value=bad):
+                ex = {**card, field: bad}
+                with self.assertRaises(lp.Invalid):
+                    lp.validate(ex, card["id"])
+
+    def test_extra_fields_and_duplicate_keys(self):
+        d = self.cards[0]
+        with self.assertRaises(lp.Invalid):
+            lp.validate({**d, "unknown": 1}, d["id"])
+        with self.assertRaises(lp.Invalid):
+            json.loads('{"id":"a","id":"b"}', object_pairs_hook=lp.pairs_to_dict)
+
+    def test_duplicate_order_and_bad_file(self):
+        with tempfile.TemporaryDirectory() as name:
+            base = Path(name)
+            with self.assertRaisesRegex(lp.Invalid, "no exercise"):
+                lp.load_deck(base)
+            for i in [0,1]:
+                d = {**self.cards[i], "order": 42}
+                (base / (d["id"] + ".json")).write_text(json.dumps(d), encoding="utf8")
+            with self.assertRaisesRegex(lp.Invalid, "duplicate order"):
+                lp.load_deck(base)
+            (base / "a.json").write_text("{", encoding="utf8")
+            with self.assertRaisesRegex(lp.Invalid, "a.json"):
+                lp.load_deck(base)
+
+    def test_compiled_html_matches_deck(self):
+        document = (ROOT / "index.html").read_text(encoding="utf8")
+        self.assertEqual(document, lp.render_site(self.cards))
+        blob = re.search(r'<script type="application/json" id="deck">(.*?)</script>', document, re.S)
+        self.assertEqual(json.loads(blob[1]), self.cards)
+
+    def test_generated_html_keeps_the_license(self):
+        notice = (ROOT / "LICENSE").read_text(encoding="utf8").strip()
+        for document in [lp.render_site(self.cards), lp.worksheet(self.cards, False),
+                         lp.worksheet(self.cards, True)]:
+            self.assertTrue(document.startswith("<!doctype html>"))
+            self.assertIn("<!--\n" + notice + "\n-->", document)
+
+    def test_contributor_text_is_not_html(self):
+        d = copy.deepcopy(self.cards[0])
+        payload = "</script><b id='injected'>oops</b><script>"
+        d["title"] = payload
+        self.assertNotIn(payload, lp.render_site([d]))
+        self.assertNotIn(payload, lp.worksheet([d], True))
+        self.assertIn("&lt;/script&gt;", lp.worksheet([d], False))
+
+    def test_invalid_bounds(self):
+        for args in [(0,1,1), (25,1,1), (1,0,1), (1,7,1), (4,2,0), (4,2,9)]:
+            with self.assertRaises(lp.Invalid):
+                lp.owners(*args)
+
+    def test_complete_schedule_domain(self):
+        for n in range(1,25):
+            for t in range(1,7):
+                for c in range(1,9):
+                    expected = []
+                    worker = 0
+                    while len(expected) < n:
+                        expected += [worker]*c
+                        worker = (worker + 1) % t
+                    self.assertEqual(lp.owners(n,t,c), expected[:n])
+
+    def test_openmp_reasoning_not_run(self):
+        for d in self.cards:
+            if d["id"] in ("shared-update", "atomic-ticket"):
+                self.assertIsNone(d["stdout"])
+
+
+class Terminal(unittest.TestCase):
+    def test_schedule(self):
+        s = cli("schedule", "-n", "8", "-t", "3", "-c", "2")
+        self.assertIn("T0: 0, 1, 6, 7", s)
+        self.assertIn("T3: idle", cli("schedule", "-n", "3", "-t", "4"))
+        self.assertIn("iterations", cli("schedule", "-n", "0", success=False))
+
+    def test_check(self):
+        self.assertIn("No C executed", cli("check", "--site"))
+
+    def test_play_hint_invalid_wrong_reveal(self):
+        s = cli("play", "--id", "offset-window", stdin="z\nh\n2\n\n")
+        for phrase in ["Enter a listed", "Hint:", "Not quite.", "Answer: 9 7",
+                       "L3:", "Change:", "Score: 0/1"]:
+            self.assertIn(phrase, s)
+
+    def test_play_correct_skip_solution_and_quit(self):
+        s = cli("play", "--topic", "C", "--count", "2", stdin="1\ns\nq\n")
+        self.assertIn("Correct.", s)
+        self.assertNotIn("Change:", s)
+        self.assertIn("Score: 1/1", s)
+
+    def test_no_input_quits(self):
+        self.assertIn("Score: 0/0", cli("play"))
+
+    def test_source_and_filter(self):
+        self.assertIn("#include <omp.h>", cli("source", "chunk-owners"))
+        self.assertNotIn("omp.h", cli("source", "offset-window"))
+        self.assertNotIn("chunk-owners", cli("list", "--topic", "C"))
+        self.assertIn("no matching", cli("source", "absent", success=False))
+        self.assertIn("count must be", cli("play", "--count", "-1", success=False))
+
+    def test_custom_deck(self):
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "custom.html"
+            cli("build", "--topic", "OpenMP", "--count", "2", "-o", str(path))
+            self.assertNotIn("offset-window", path.read_text(encoding="utf8"))
+            self.assertIn("chunk-owners", path.read_text(encoding="utf8"))
+            self.assertIn("exists", cli("build", "-o", str(path), success=False))
+            self.assertIn("must end", cli("build", "-o", str(path)+".txt", success=False))
+
+    def test_worksheet_and_teacher_key_match(self):
+        with tempfile.TemporaryDirectory() as name:
+            heads = []
+            for is_key in [False, True]:
+                path = Path(name) / f"test{is_key}.html"
+                args = ["worksheet", "--seed", "42", "--count", "5", "-o", str(path)]
+                cli(*(args + (["--key"] if is_key else [])))
+                content = path.read_text(encoding="utf8")
+                self.assertNotIn("<script", content)
+                self.assertEqual("Variation:" in content, is_key)
+                self.assertEqual("Sketch the state" in content, not is_key)
+                h = Headings()
+                h.feed(content)
+                self.assertEqual(len(h.items), 5)
+                heads.append(h.items)
+            self.assertEqual(heads[0], heads[1])
+
+    def test_native_requires_explicit_opt_in(self):
+        p = subprocess.run([sys.executable, "-B", str(ROOT / "tools" / "prove.py")],
+                           text=True, capture_output=True, timeout=5)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("no code executed", p.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Laneproof · C &amp; OpenMP lab</title>
+<style>
+:root{--ink:#173c3a;--teal:#096756;--deep:#102e31;--slate:#4d6866;--green:#dff3de;--red:#9e3f22;--pale:#f8f8f2;--line:#d5dfd8;--white:#fff;--yellow:#f6e890;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--pale);-webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit}button,select{cursor:pointer;border:1px solid var(--line);background:white;padding:10px 16px;border-radius:10px;font-weight:650;min-height:44px}
+button:hover:not(:disabled),select:hover{border-color:var(--teal)}button:disabled{cursor:default;opacity:.52}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #be7400;outline-offset:3px}
+[hidden]{display:none!important}h1,h2,h3,p,pre{margin:0}h1{font-size:clamp(30px,4vw,48px);font-weight:700;line-height:1.14;letter-spacing:-.045em}h2{font-size:21px;line-height:1.3;letter-spacing:-.025em}h3{font-size:17px}p{line-height:1.55}.muted,small{color:var(--slate)}small{font-size:13px}strong{font-weight:700}code,pre,.mono{font-family:var(--mono)}
+.wrap{max-width:1150px;margin:auto;padding:0 32px}.head,.row,.spread,.brand,.tabs,.chip,.trace-nav,.counter{display:flex;align-items:center}.row{gap:10px;flex-wrap:wrap}.spread{justify-content:space-between;gap:14px;flex-wrap:wrap}.head{justify-content:space-between;gap:20px;padding-top:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.brand{gap:11px;font-weight:750;font-size:25px;letter-spacing:-.045em}.logo{width:39px;height:39px;flex:none}.tabs{background:#e6ece5;border-radius:13px;padding:4px;gap:3px}
+.tabs button{background:none;border:0;min-height:39px;font-size:14px;color:var(--slate);padding:9px 17px}.tabs button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 4px #062a2320}
+.toolbar{margin:26px 0 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.toolbar select{max-width:100%;font-size:14px;font-weight:600;min-width:0;padding:10px 26px 10px 12px}.progress{min-width:230px}.progress-note{font-size:13px;color:var(--slate);display:flex;justify-content:space-between;gap:12px;margin-bottom:7px}
+#meter{display:flex;gap:3px}.dot{height:6px;border-radius:5px;background:#dde5dd;flex:1}.dot.right{background:#1f8267}.dot.wrong{background:#d69468}
+.kicker{font-size:12px;text-transform:uppercase;font-weight:740;letter-spacing:.12em;color:var(--teal)}.lead{margin-bottom:24px}.lead .kicker{margin-bottom:8px}.soft{font-size:14px;color:var(--slate);margin-top:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);align-items:start;gap:24px}.grid>*{min-width:0}.box{background:white;border:1px solid var(--line);border-radius:18px;padding:24px;min-width:0}.code-box{background:var(--deep);color:#e2f3ef;border:1px solid #133a3a;border-radius:18px;overflow:hidden}
+.code-head{padding:15px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #31504e;gap:8px}.code-head span{font:13px var(--mono);color:#daefe9}.chip{font-size:12px;background:#e1efe5;border:1px solid #cde5d8;color:#17594e;border-radius:999px;font-weight:700;gap:5px;padding:4px 10px}
+.code-head .chip{background:#204746;border-color:#345454;color:#cce8e0;font:12px var(--mono);overflow-wrap:anywhere}.code-area{padding:20px 0 22px;overflow:auto}.code-line{font:14px/1.85 var(--mono);display:grid;grid-template-columns:46px minmax(0,1fr);padding-right:18px;min-height:1.85em;border-left:3px solid transparent;tab-size:4}.line-n{font-size:12px;text-align:right;color:#96b4b1;padding-right:15px;user-select:none;line-height:2.15}.src{white-space:pre-wrap;overflow-wrap:anywhere}.code-line.active{border-left-color:#e6d95e;background:#28524f;color:#fff}.active .line-n{color:#fcf195}.token-type{color:#9de8bc}.token-literal{color:#f8df87}.token-key{color:#a2d5ff}.token-fn{color:#f8ba98}
+.code-note{margin:12px 2px 0;font-size:13px;color:var(--slate)}.code-note code{font-size:12px}.answers{display:grid;gap:10px;margin-top:19px}.answer{display:flex;gap:13px;text-align:left;align-items:center;font-family:var(--mono);font-size:15px;line-height:1.45;font-weight:500;width:100%;padding:12px 13px;transition:background .13s ease;overflow-wrap:anywhere}.answer:not(:disabled):hover{background:#f3f7ef}.answer:disabled{opacity:1}.key{background:#edf2eb;border-radius:7px;width:28px;height:28px;line-height:28px;flex:none;text-align:center;font:650 13px/28px system-ui,sans-serif;color:#3c5f5a}.answer.correct{background:#e1f4e4;border-color:#78ba92;color:#165f46}.answer.correct .key{color:white;background:#17664e}
+.answer.incorrect{background:#fff0e8;border-color:#d89379;color:#8d391b}.answer.incorrect .key{color:white;background:var(--red)}.answer .status{font:700 12px system-ui,sans-serif;margin-left:auto}.hint,.quiet{background:transparent;border:0;padding:10px 0;text-decoration:underline;text-underline-offset:3px;color:var(--teal);font-size:14px}.hint{margin-top:8px}.tip{border-left:3px solid #e5bf5e;padding:2px 0 2px 12px;margin-top:5px;font-size:15px}.feedback{margin-top:17px}.feedback strong{display:block;margin-bottom:3px}.feedback.right{color:#146046}.feedback.wrong strong{color:var(--red)}.switcher{margin:20px 0;display:flex;justify-content:space-between;align-items:center;gap:16px}.primary{background:var(--teal);color:white;border-color:var(--teal)}.primary:hover:not(:disabled){background:#084b41}.trace{margin-top:15px;padding:20px}.trace-nav{gap:8px}.trace-nav button,.counter button{padding:6px 11px;min-width:42px;min-height:42px}.trace-state{padding:12px 14px;background:#eaf3ee;color:#155647;line-height:1.6;font:600 15px/1.5 var(--mono);border-radius:10px;overflow-wrap:anywhere;margin-top:14px}
+#trace-text{margin-top:14px}.stretch{margin-top:16px;border-top:1px solid var(--line);padding-top:15px}.stretch p{margin-top:6px}.deck-end{margin:30px 0;padding:30px}.deck-end h1{margin:10px 0 12px}.deck-end ul{list-style:none;padding:0;display:grid;gap:8px}.deck-end li button{text-align:left;width:100%}
+.foot{padding:21px 0 32px;margin-top:26px;border-top:1px solid var(--line);font-size:13px;color:var(--slate)}.foot details{max-width:100%}summary{cursor:pointer;font-weight:650}.foot p{margin-top:10px;max-width:52em}.foot .quiet{font-size:13px}.bench{margin-top:36px}.bench .lead{margin-bottom:24px}.bench .lead p{max-width:650px}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-bottom:20px}.controls label{font-weight:650;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.controls output{font:700 17px var(--mono);color:var(--teal)}.controls input{accent-color:var(--teal);width:100%;margin:0;height:30px;display:block}.bench-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:22px}.bench-grid>*{min-width:0}
+#tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0 16px}.tile{font:700 16px/1.3 var(--mono);padding:10px 4px;border-radius:10px;color:#153e3d;background:var(--tint);border-color:transparent}.tile[aria-pressed=true]{outline:2px solid var(--deep);outline-offset:2px}.tile small{display:block;font-size:12px;font-weight:500;color:inherit;margin-top:3px}.lane{display:flex;gap:10px;align-items:center;margin-top:12px}.lane b{flex:none;background:var(--tint);font:700 13px var(--mono);padding:8px 11px;border-radius:8px}.lane code{font-size:14px;overflow-wrap:anywhere}.bench .box h2{font-size:19px}.bench #formula{margin:12px 0;font-size:14px;overflow-wrap:anywhere}.bench .code-box{margin-top:18px}.bench .code-box pre{padding:20px;font:14px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.guide-link{font-size:14px}.mini{font-size:13px;font-weight:600}.t0{--tint:#bdebd0}.t1{--tint:#f3deb0}.t2{--tint:#c3dfef}.t3{--tint:#ebd1ef}.t4{--tint:#ffd4bd}.t5{--tint:#d3dfad}
+@media(min-width:881px){#jump-trace{display:none}}
+@media(max-width:880px){.grid,.bench-grid{grid-template-columns:minmax(0,1fr)}.grid,.bench-grid{gap:18px}.wrap{padding:0 22px}.code-line{font-size:14px}.progress{min-width:205px}.box{padding:21px}.toolbar{margin:21px 0}.head{padding:20px 0}.lead{margin-bottom:20px}.bench{margin-top:24px}}
+@media(max-width:570px){.wrap{padding:0 16px}.head{gap:12px;padding:15px 0}.brand{font-size:20px;gap:7px}.logo{width:30px;height:30px}.tabs{padding:3px}.tabs button{font-size:13px;padding:7px 11px;min-height:38px}.toolbar{gap:13px;margin:16px 0 21px}.progress{width:100%}.toolbar select{flex:1;width:100%}.code-head{padding:12px 15px}.code-head span{font-size:12px}.code-area{padding:14px 0}.code-line{font-size:13px;grid-template-columns:33px minmax(0,1fr);line-height:1.78;padding-right:12px}.line-n{font-size:11px;line-height:2.1;padding-right:10px}.box{padding:17px;border-radius:15px}.answers{margin-top:15px}.answer{font-size:14px;padding:11px}.controls{grid-template-columns:1fr;gap:10px}.controls label{margin-bottom:0}.bench-grid{gap:15px}#tiles{gap:7px}.tile{font-size:15px;padding:9px 1px}.lead{margin-bottom:17px}h2{font-size:20px}.trace .spread{gap:8px}.trace-nav button{padding:5px 9px}.switcher button{font-size:14px}.foot{margin-top:12px;padding-top:15px}.foot.spread{gap:0}.head{flex-wrap:wrap}.deck-end{padding:20px;margin-top:20px}.bench .code-box pre{font-size:13px;padding:16px}.code-box{border-radius:15px}}
+@media(max-width:360px){.head{justify-content:center}.tabs{width:100%}.tabs button{flex:1}#tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="head">
+<div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#096756"/><path d="M10 10v9q0 4 4 4h12q4 0 4 4v3M20 10v20M30 10v4q0 4-4 4H14q-4 0-4 4v8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="30" cy="10" r="3" fill="#f6e890"/><circle cx="10" cy="30" r="3" fill="#f6e890"/></svg>Laneproof</div>
+<nav class="tabs" aria-label="Lab mode"><button id="practice-tab" aria-pressed="true">Practice</button><button id="bench-tab" aria-pressed="false">Schedule lab</button></nav>
+</header>
+<noscript><p>Enable JavaScript to use this offline lab, or use the included terminal quiz.</p></noscript>
+<main>
+<section id="practice" aria-label="Prediction exercises">
+<div class="toolbar">
+<select id="chooser" aria-label="Choose an exercise"></select>
+<div class="progress"><div class="progress-note"><span id="attempts"></span><span id="score"></span></div><div id="meter" aria-hidden="true"></div></div>
+</div>
+<div id="exercise">
+<div class="lead"><p class="kicker" id="tag"></p><h1 id="title" tabindex="-1"></h1></div>
+<div class="grid">
+<section aria-label="Code and state trace" id="code-and-trace" tabindex="-1">
+<div class="code-box"><div class="code-head"><span id="file"></span><span class="chip" id="lang"></span></div><div id="code" class="code-area" aria-label="Code fragment"></div></div>
+<p id="assumption" class="code-note"></p>
+<div id="trace" class="trace box" hidden>
+<div class="spread"><h2>State trace</h2><div class="trace-nav"><button id="prev-step" aria-label="Previous step">←</button><span class="mini" id="step-num"></span><button id="next-step" aria-label="Next step">→</button></div></div>
+<div aria-live="polite" aria-atomic="true"><p id="trace-text"></p><div class="trace-state" id="state"></div></div>
+</div>
+</section>
+<section aria-label="Prediction" class="box">
+<h2 id="question"></h2><div id="answers" class="answers"></div>
+<button class="hint" id="hint-btn" aria-expanded="false" aria-controls="hint">Give me a hint</button>
+<p class="tip" id="hint" hidden></p>
+<div id="feedback" role="status" aria-live="polite" class="feedback" hidden></div>
+<button id="jump-trace" class="quiet" hidden>Walk through the code ↑</button>
+<div id="variation" hidden class="stretch"><h3>Change one thing</h3><p id="challenge"></p><button id="solution-btn" class="quiet" aria-expanded="false" aria-controls="solution">Reveal the change</button><p class="tip" id="solution" hidden></p></div>
+<div class="switcher"><button id="back">Previous</button><button id="next" class="primary">Next</button></div>
+<button class="quiet guide-link" id="open-bench" hidden>Try these numbers in the schedule lab →</button>
+</section>
+</div>
+</div>
+<section id="recap" class="deck-end box" hidden><p class="kicker">Session report</p><h1 id="report" tabindex="-1"></h1><p id="review-note"></p><ul id="review"></ul><div class="row"><button id="retry" class="primary">Retry missed questions</button><button id="return">Back to practice</button></div></section>
+</section>
+<section id="bench" class="bench" hidden aria-label="Static schedule lab">
+<div class="lead"><p class="kicker">OpenMP · static scheduling</p><h1 tabindex="-1" id="bench-title">Who gets each iteration?</h1>
+<p class="soft">Set a team size and an explicit chunk size. Select any iteration to see how its owner is calculated. This is an assignment map, not a finish order.</p></div>
+<div class="controls box">
+<div><label for="iters">Iterations <output id="iters-out" for="iters"></output></label><input id="iters" type="range" min="1" max="24" value="12"></div>
+<div><label for="team">Threads <output id="team-out" for="team"></output></label><input id="team" type="range" min="1" max="6" value="3"></div>
+<div><label for="chunk">Chunk size <output id="chunk-out" for="chunk"></output></label><input id="chunk" type="range" min="1" max="8" value="2"></div>
+</div>
+<div class="bench-grid">
+<section class="box"><div class="spread"><h2>Iteration map</h2><button class="quiet" id="default-map">Reset inputs</button></div><div id="tiles" aria-label="Select an iteration"></div>
+<div aria-live="polite" aria-atomic="true"><div class="trace-state" id="formula"></div><p class="soft" id="owner-note"></p></div>
+</section>
+<div><section class="box"><h2>Work per thread</h2><div id="lanes"></div><p id="balance" class="soft"></p></section>
+<div class="code-box"><div class="code-head"><span>Equivalent loop</span><span class="chip">OpenMP</span></div><pre id="sample"></pre></div>
+</div>
+</div>
+<p class="code-note">For a canonical, zero-based loop with the requested team size. Omitting the chunk size or choosing dynamic scheduling changes the rules.</p>
+</section>
+</main>
+<footer class="foot spread"><details><summary>How this lab works</summary><p>Predict the outcome, check your reasoning, then change a line. Traces explain selected states and are not a recording of a live program. Code is shown as text; this file never compiles it. Team sizes are assumed as requested.</p><p id="storage-note"></p></details>
+<button id="reset" class="quiet">Reset progress</button></footer>
+</div>
+<script type="application/json" id="deck">%%EXERCISE_DATA%%</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const deck = JSON.parse(el("deck").textContent);
+const mk = (tag, cls, txt) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt !== undefined) n.textContent = txt;
+  return n;
+};
+const pad = n => String(n).padStart(2, "0");
+let hash = 0;
+for (const c of el("deck").textContent) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
+const key = "laneproof.1." + (hash >>> 0).toString(16);
+let selected = Array(deck.length).fill(null), current = 0, step = 0, focusedTile = 0;
+function ephemeral() {
+  el("storage-note").textContent = "This browser does not allow local storage here. Progress lasts until you close or reload this page. Nothing is uploaded.";
+}
+try {
+  el("storage-note").textContent = "Progress is kept only in this browser when local storage is available. The reset button clears these answers. No network connection or account is needed.";
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (saved && Array.isArray(saved.answers) && saved.answers.length === deck.length &&
+      saved.answers.every((a,i) => a === null || (Number.isInteger(a) && a >= 1 && a <= deck[i].choices.length))) {
+    selected = saved.answers;
+    if (Number.isInteger(saved.index) && saved.index >= 0 && saved.index < deck.length) current = saved.index;
+  }
+} catch (_) { ephemeral(); }
+function save() {
+  try { localStorage.setItem(key, JSON.stringify({answers:selected, index:current})); }
+  catch (_) { ephemeral(); }
+}
+const colorCode = (element, line) => {
+  const parts = line.split(/("(?:\\.|[^"\\])*"|#pragma|\b(?:int|char|float|double|long|unsigned|const|for|if|else|while|printf|omp_get_thread_num|omp|parallel|schedule|reduction|num_threads|firstprivate|lastprivate|barrier|atomic|capture|collapse|static|\d+)\b)/g);
+  parts.forEach((p,i) => {
+    if (i % 2 === 0) { element.append(document.createTextNode(p)); return; }
+    const type = /^["0-9]/.test(p) ? "literal" : /^(printf|omp_get_thread_num)$/.test(p) ? "fn" :
+      /^(int|float|char|double|long|unsigned|const)$/.test(p) ? "type" : "key";
+    element.append(mk("span","token-" + type,p));
+  });
+};
+function updateMeter() {
+  const count = selected.filter(x => x !== null).length;
+  const score = selected.filter((a,i) => a === deck[i].answer).length;
+  el("score").textContent = score + " correct";
+  el("attempts").textContent = count + " of " + deck.length + " answered";
+  el("meter").replaceChildren();
+  selected.forEach((a,i) => {
+    const state = a === null ? "" : a === deck[i].answer ? "right" : "wrong";
+    el("meter").append(mk("span","dot " + state));
+    el("chooser").options[i].textContent = pad(i + 1) + "  " + deck[i].title +
+      (state === "right" ? "  ✓" : state === "wrong" ? "  · Review" : "");
+  });
+}
+function trace(d) {
+  const [line, text, state] = d.trace[step];
+  el("trace").hidden = false;
+  el("step-num").textContent = (step + 1) + " / " + d.trace.length;
+  el("trace-text").textContent = "Line " + line + ". " + text;
+  el("state").textContent = state;
+  el("prev-step").disabled = step === 0;
+  el("next-step").disabled = step === d.trace.length - 1;
+  Array.from(el("code").children).forEach((row, i) => row.classList.toggle("active", i === line - 1));
+}
+function feedback(d) {
+  const pick = selected[current];
+  const good = pick === d.answer;
+  Array.from(el("answers").children).forEach((b,i) => {
+    b.disabled = true;
+    if (i + 1 === d.answer) {
+      b.classList.add("correct");
+      b.append(mk("span","status",good ? "Correct" : "Answer"));
+    } else if (i + 1 === pick) {
+      b.classList.add("incorrect");
+      b.append(mk("span","status","Your pick"));
+    }
+  });
+  const box = el("feedback");
+  box.hidden = el("variation").hidden = el("jump-trace").hidden = false;
+  el("hint").hidden = el("hint-btn").hidden = true;
+  box.className = "feedback " + (good ? "right" : "wrong");
+  box.replaceChildren(mk("strong","",good ? "That’s right." : "Not quite."), mk("p","",d.choices[pick-1][1]));
+  if (!good) box.append(mk("p","",d.choices[d.answer-1][1]));
+  el("open-bench").hidden = !["chunk-owners","collapsed-grid"].includes(d.id);
+  el("next").textContent = current + 1 < deck.length && (!retrying || selected.slice(current+1).includes(null)) ? "Next →" : "See results";
+  trace(d);
+  updateMeter();
+}
+function fold(name, show, openText, closeText) {
+  el(name).hidden = !show;
+  el(name + "-btn").textContent = show ? closeText : openText;
+  el(name + "-btn").setAttribute("aria-expanded", String(show));
+}
+function show(index, focus = true) {
+  current = index; step = 0;
+  el("recap").hidden = true; el("exercise").hidden = false;
+  const d = deck[index];
+  el("chooser").value = String(index);
+  el("tag").textContent = d.topic + "  /  Exercise " + pad(index + 1) + " of " + pad(deck.length);
+  el("title").textContent = d.title;
+  el("file").textContent = d.id + ".c";
+  el("lang").textContent = d.topic === "C" ? "C11" : "C11 + OpenMP";
+  el("assumption").textContent = d.topic === "C" ?
+    "Inside main, with stdio.h included. Read array indices from zero." :
+    "Assume OpenMP is enabled and the requested team size is available.";
+  el("question").textContent = d.question;
+  el("hint").textContent = d.hint;
+  el("challenge").textContent = d.challenge;
+  el("solution").textContent = d.solution;
+  el("hint-btn").hidden = false;
+  fold("hint",false,"Give me a hint","Hide hint");
+  fold("solution",false,"Reveal the change","Hide the change");
+  ["trace","feedback","variation","open-bench","jump-trace"].forEach(id => el(id).hidden = true);
+  el("code").replaceChildren();
+  d.code.split("\n").forEach((line, i) => {
+    const row = mk("div","code-line");
+    const label = mk("span","line-n",String(i + 1));
+    label.setAttribute("aria-hidden","true");
+    const text = mk("span","src");
+    colorCode(text,line);
+    row.append(label,text);
+    el("code").append(row);
+  });
+  el("answers").replaceChildren();
+  d.choices.forEach(([label], i) => {
+    const b = mk("button","answer");
+    b.append(mk("span","key",String.fromCharCode(65+i)), mk("span","",label));
+    b.addEventListener("click",() => {
+      if (selected[current] !== null) return;
+      selected[current] = i + 1; save(); feedback(d);
+      if (window.innerWidth <= 880) el("feedback").scrollIntoView({block:"center"});
+    });
+    el("answers").append(b);
+  });
+  el("back").disabled = current === 0;
+  el("next").textContent = current + 1 < deck.length ? "Skip →" : "See results";
+  if (selected[current] !== null) feedback(d);
+  updateMeter();
+  save();
+  if (focus) { el("title").focus({preventScroll:true}); window.scrollTo(0,0); }
+}
+function finish() {
+  const missed = deck.map((d,i) => i).filter(i => selected[i] !== deck[i].answer);
+  el("exercise").hidden = true; el("recap").hidden = false;
+  el("chooser").selectedIndex = -1;
+  el("report").textContent = (deck.length - missed.length) + " of " + deck.length + " correct";
+  el("review-note").textContent = missed.length ?
+    "Open any item to inspect your answer, or retry missed and skipped questions." :
+    "Every prediction is correct. Try changing a chunk size in the schedule lab.";
+  el("review").replaceChildren();
+  missed.forEach(i => {
+    const b = mk("button","",pad(i+1) + ". " + deck[i].title + (selected[i] === null ? " · Skipped" : " · Review"));
+    b.onclick = () => show(i);
+    const li = mk("li"); li.append(b); el("review").append(li);
+  });
+  el("retry").hidden = !missed.length;
+  el("retry").onclick = () => {
+    missed.forEach(i => selected[i] = null);
+    show(missed[0]);
+  };
+  el("report").focus({preventScroll:true}); window.scrollTo(0,0);
+}
+function navigate(forward) {
+  if (forward && current === deck.length-1) { finish(); return; }
+  if (forward) {
+    const next = selected.findIndex((v,i) => i > current && v === null);
+    // Preserve the full deck order for ordinary browsing, including previously answered items.
+    if (retrying && next < 0) { finish(); return; }
+    show(retrying ? next : current + 1);
+  } else if (current > 0) show(current - 1);
+}
+let retrying = false;
+el("retry").addEventListener("click",() => { retrying = true; });
+deck.forEach((d,i) => {
+  const opt = mk("option","",d.title); opt.value = String(i); el("chooser").append(opt);
+});
+el("chooser").onchange = () => { retrying = false; show(Number(el("chooser").value)); };
+el("jump-trace").onclick = () => {
+  el("code-and-trace").focus({preventScroll:true});
+  el("code-and-trace").scrollIntoView({block:"start"});
+};
+el("back").onclick = () => navigate(false);
+el("next").onclick = () => navigate(true);
+el("return").onclick = () => { retrying = false; show(current); };
+el("hint-btn").onclick = () => fold("hint",el("hint").hidden,"Give me a hint","Hide hint");
+el("solution-btn").onclick = () => fold("solution",el("solution").hidden,"Reveal the change","Hide the change");
+el("prev-step").onclick = () => { if (step > 0) {step--; trace(deck[current]);} };
+el("next-step").onclick = () => { if (step + 1 < deck[current].trace.length) {step++; trace(deck[current]);} };
+function setMode(bench) {
+  el("bench").hidden = !bench; el("practice").hidden = bench;
+  el("bench-tab").setAttribute("aria-pressed",String(bench));
+  el("practice-tab").setAttribute("aria-pressed",String(!bench));
+  el("reset").hidden = bench;
+  if (bench) draw();
+  window.scrollTo(0,0);
+}
+el("practice-tab").onclick = () => setMode(false);
+el("bench-tab").onclick = () => setMode(true);
+el("reset").onclick = () => {
+  if (selected.some(x => x !== null) && !window.confirm("Clear all answers on this device?")) return;
+  selected.fill(null); retrying = false; show(0);
+};
+function draw() {
+  const n = Number(el("iters").value), t = Number(el("team").value), c = Number(el("chunk").value);
+  for (const id of ["iters","team","chunk"]) el(id + "-out").value = el(id).value;
+  const lanes = Array.from({length:t},() => []);
+  focusedTile = Math.min(focusedTile,n-1);
+  el("tiles").replaceChildren();
+  for (let i=0; i<n; i++) {
+    const owner = Math.floor(i/c) % t;
+    lanes[owner].push(i);
+    const b = mk("button","tile t" + owner,String(i));
+    b.append(mk("small","","T" + owner));
+    b.setAttribute("aria-label","Iteration " + i + ", thread " + owner);
+    b.setAttribute("aria-pressed",String(focusedTile === i));
+    b.onclick = () => { focusedTile = i; draw(); el("tiles").children[i].focus({preventScroll:true}); };
+    el("tiles").append(b);
+  }
+  el("lanes").replaceChildren();
+  lanes.forEach((work,i) => {
+    const row = mk("div","lane t" + i);
+    row.append(mk("b","","T" + i), mk("code","",work.length ? work.join(", ") : "idle"));
+    el("lanes").append(row);
+  });
+  const sizes = lanes.map(x => x.length), delta = Math.max(...sizes)-Math.min(...sizes);
+  el("balance").textContent = delta === 0 ? "Same iteration count on every thread." :
+    "Busiest minus lightest: " + delta + (delta === 1 ? " iteration." : " iterations.");
+  const k = Math.floor(focusedTile/c), owner = k % t;
+  el("formula").textContent = "⌊" + focusedTile + " / " + c + "⌋ mod " + t + " = " + k + " mod " + t + " = " + owner;
+  el("owner-note").textContent = "Iteration " + focusedTile + " is in chunk " + k +
+    " (numbered from zero). That chunk belongs to T" + owner + ".";
+  el("sample").textContent = "int owner[" + n + "];\n#pragma omp parallel for num_threads(" + t +
+    ") schedule(static, " + c + ")\nfor (int i = 0; i < " + n + "; ++i)\n    owner[i] = omp_get_thread_num();";
+}
+function setInputs(n,t,c,i) {
+  el("iters").value = n; el("team").value = t; el("chunk").value = c; focusedTile = i;
+  draw();
+}
+["iters","team","chunk"].forEach(id => el(id).oninput = draw);
+el("default-map").onclick = () => setInputs(12,3,2,0);
+el("open-bench").onclick = () => {
+  if (deck[current].id === "collapsed-grid") setInputs(6,2,2,3);
+  else setInputs(8,3,2,6);
+  setMode(true);
+};
+show(current,false);
+</script>
+</body>
+</html>

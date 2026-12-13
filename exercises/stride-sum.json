@@ -1,0 +1,49 @@
+{
+  "id": "stride-sum",
+  "order": 30,
+  "topic": "C",
+  "title": "Every other slot",
+  "question": "Which sum survives the loop?",
+  "code": "int a[] = {5, 4, 9, 3, 6, 8};\nint sum = 0;\nfor (int i = 1; i < 6; i += 2)\n    sum += a[i];\nprintf(\"%d\\n\", sum);",
+  "choices": [
+    [
+      "20",
+      "That is the sum at even indices. The first index here is 1."
+    ],
+    [
+      "15",
+      "Indices 1, 3 and 5 contribute 4, 3 and 8."
+    ],
+    [
+      "35",
+      "Adding every element would give 35. The increment skips one each time."
+    ]
+  ],
+  "answer": 2,
+  "hint": "Write the indices visited before looking up their values.",
+  "trace": [
+    [
+      3,
+      "The initializer runs only once.",
+      "i = 1 · sum = 0"
+    ],
+    [
+      4,
+      "Read the second element, then advance the index by 2.",
+      "sum = 4"
+    ],
+    [
+      4,
+      "Index 3 holds 3; index 5 holds 8.",
+      "4 + 3 + 8 = 15"
+    ],
+    [
+      5,
+      "The next index is 7, so no further element is read.",
+      "15"
+    ]
+  ],
+  "challenge": "Start at i = 0 instead.",
+  "solution": "Indices 0, 2 and 4 contribute 5 + 9 + 6 = 20.",
+  "stdout": "15"
+}

@@ -1,0 +1,367 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Laneproof contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Laneproof · C &amp; OpenMP lab</title>
+<style>
+:root{--ink:#173c3a;--teal:#096756;--deep:#102e31;--slate:#4d6866;--green:#dff3de;--red:#9e3f22;--pale:#f8f8f2;--line:#d5dfd8;--white:#fff;--yellow:#f6e890;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--pale);-webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit}button,select{cursor:pointer;border:1px solid var(--line);background:white;padding:10px 16px;border-radius:10px;font-weight:650;min-height:44px}
+button:hover:not(:disabled),select:hover{border-color:var(--teal)}button:disabled{cursor:default;opacity:.52}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #be7400;outline-offset:3px}
+[hidden]{display:none!important}h1,h2,h3,p,pre{margin:0}h1{font-size:clamp(30px,4vw,48px);font-weight:700;line-height:1.14;letter-spacing:-.045em}h2{font-size:21px;line-height:1.3;letter-spacing:-.025em}h3{font-size:17px}p{line-height:1.55}.muted,small{color:var(--slate)}small{font-size:13px}strong{font-weight:700}code,pre,.mono{font-family:var(--mono)}
+.wrap{max-width:1150px;margin:auto;padding:0 32px}.head,.row,.spread,.brand,.tabs,.chip,.trace-nav,.counter{display:flex;align-items:center}.row{gap:10px;flex-wrap:wrap}.spread{justify-content:space-between;gap:14px;flex-wrap:wrap}.head{justify-content:space-between;gap:20px;padding-top:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.brand{gap:11px;font-weight:750;font-size:25px;letter-spacing:-.045em}.logo{width:39px;height:39px;flex:none}.tabs{background:#e6ece5;border-radius:13px;padding:4px;gap:3px}
+.tabs button{background:none;border:0;min-height:39px;font-size:14px;color:var(--slate);padding:9px 17px}.tabs button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 4px #062a2320}
+.toolbar{margin:26px 0 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.toolbar select{max-width:100%;font-size:14px;font-weight:600;min-width:0;padding:10px 26px 10px 12px}.progress{min-width:230px}.progress-note{font-size:13px;color:var(--slate);display:flex;justify-content:space-between;gap:12px;margin-bottom:7px}
+#meter{display:flex;gap:3px}.dot{height:6px;border-radius:5px;background:#dde5dd;flex:1}.dot.right{background:#1f8267}.dot.wrong{background:#d69468}
+.kicker{font-size:12px;text-transform:uppercase;font-weight:740;letter-spacing:.12em;color:var(--teal)}.lead{margin-bottom:24px}.lead .kicker{margin-bottom:8px}.soft{font-size:14px;color:var(--slate);margin-top:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);align-items:start;gap:24px}.grid>*{min-width:0}.box{background:white;border:1px solid var(--line);border-radius:18px;padding:24px;min-width:0}.code-box{background:var(--deep);color:#e2f3ef;border:1px solid #133a3a;border-radius:18px;overflow:hidden}
+.code-head{padding:15px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #31504e;gap:8px}.code-head span{font:13px var(--mono);color:#daefe9}.chip{font-size:12px;background:#e1efe5;border:1px solid #cde5d8;color:#17594e;border-radius:999px;font-weight:700;gap:5px;padding:4px 10px}
+.code-head .chip{background:#204746;border-color:#345454;color:#cce8e0;font:12px var(--mono);overflow-wrap:anywhere}.code-area{padding:20px 0 22px;overflow:auto}.code-line{font:14px/1.85 var(--mono);display:grid;grid-template-columns:46px minmax(0,1fr);padding-right:18px;min-height:1.85em;border-left:3px solid transparent;tab-size:4}.line-n{font-size:12px;text-align:right;color:#96b4b1;padding-right:15px;user-select:none;line-height:2.15}.src{white-space:pre-wrap;overflow-wrap:anywhere}.code-line.active{border-left-color:#e6d95e;background:#28524f;color:#fff}.active .line-n{color:#fcf195}.token-type{color:#9de8bc}.token-literal{color:#f8df87}.token-key{color:#a2d5ff}.token-fn{color:#f8ba98}
+.code-note{margin:12px 2px 0;font-size:13px;color:var(--slate)}.code-note code{font-size:12px}.answers{display:grid;gap:10px;margin-top:19px}.answer{display:flex;gap:13px;text-align:left;align-items:center;font-family:var(--mono);font-size:15px;line-height:1.45;font-weight:500;width:100%;padding:12px 13px;transition:background .13s ease;overflow-wrap:anywhere}.answer:not(:disabled):hover{background:#f3f7ef}.answer:disabled{opacity:1}.key{background:#edf2eb;border-radius:7px;width:28px;height:28px;line-height:28px;flex:none;text-align:center;font:650 13px/28px system-ui,sans-serif;color:#3c5f5a}.answer.correct{background:#e1f4e4;border-color:#78ba92;color:#165f46}.answer.correct .key{color:white;background:#17664e}
+.answer.incorrect{background:#fff0e8;border-color:#d89379;color:#8d391b}.answer.incorrect .key{color:white;background:var(--red)}.answer .status{font:700 12px system-ui,sans-serif;margin-left:auto}.hint,.quiet{background:transparent;border:0;padding:10px 0;text-decoration:underline;text-underline-offset:3px;color:var(--teal);font-size:14px}.hint{margin-top:8px}.tip{border-left:3px solid #e5bf5e;padding:2px 0 2px 12px;margin-top:5px;font-size:15px}.feedback{margin-top:17px}.feedback strong{display:block;margin-bottom:3px}.feedback.right{color:#146046}.feedback.wrong strong{color:var(--red)}.switcher{margin:20px 0;display:flex;justify-content:space-between;align-items:center;gap:16px}.primary{background:var(--teal);color:white;border-color:var(--teal)}.primary:hover:not(:disabled){background:#084b41}.trace{margin-top:15px;padding:20px}.trace-nav{gap:8px}.trace-nav button,.counter button{padding:6px 11px;min-width:42px;min-height:42px}.trace-state{padding:12px 14px;background:#eaf3ee;color:#155647;line-height:1.6;font:600 15px/1.5 var(--mono);border-radius:10px;overflow-wrap:anywhere;margin-top:14px}
+#trace-text{margin-top:14px}.stretch{margin-top:16px;border-top:1px solid var(--line);padding-top:15px}.stretch p{margin-top:6px}.deck-end{margin:30px 0;padding:30px}.deck-end h1{margin:10px 0 12px}.deck-end ul{list-style:none;padding:0;display:grid;gap:8px}.deck-end li button{text-align:left;width:100%}
+.foot{padding:21px 0 32px;margin-top:26px;border-top:1px solid var(--line);font-size:13px;color:var(--slate)}.foot details{max-width:100%}summary{cursor:pointer;font-weight:650}.foot p{margin-top:10px;max-width:52em}.foot .quiet{font-size:13px}.bench{margin-top:36px}.bench .lead{margin-bottom:24px}.bench .lead p{max-width:650px}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-bottom:20px}.controls label{font-weight:650;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.controls output{font:700 17px var(--mono);color:var(--teal)}.controls input{accent-color:var(--teal);width:100%;margin:0;height:30px;display:block}.bench-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:22px}.bench-grid>*{min-width:0}
+#tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0 16px}.tile{font:700 16px/1.3 var(--mono);padding:10px 4px;border-radius:10px;color:#153e3d;background:var(--tint);border-color:transparent}.tile[aria-pressed=true]{outline:2px solid var(--deep);outline-offset:2px}.tile small{display:block;font-size:12px;font-weight:500;color:inherit;margin-top:3px}.lane{display:flex;gap:10px;align-items:center;margin-top:12px}.lane b{flex:none;background:var(--tint);font:700 13px var(--mono);padding:8px 11px;border-radius:8px}.lane code{font-size:14px;overflow-wrap:anywhere}.bench .box h2{font-size:19px}.bench #formula{margin:12px 0;font-size:14px;overflow-wrap:anywhere}.bench .code-box{margin-top:18px}.bench .code-box pre{padding:20px;font:14px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.guide-link{font-size:14px}.mini{font-size:13px;font-weight:600}.t0{--tint:#bdebd0}.t1{--tint:#f3deb0}.t2{--tint:#c3dfef}.t3{--tint:#ebd1ef}.t4{--tint:#ffd4bd}.t5{--tint:#d3dfad}
+@media(min-width:881px){#jump-trace{display:none}}
+@media(max-width:880px){.grid,.bench-grid{grid-template-columns:minmax(0,1fr)}.grid,.bench-grid{gap:18px}.wrap{padding:0 22px}.code-line{font-size:14px}.progress{min-width:205px}.box{padding:21px}.toolbar{margin:21px 0}.head{padding:20px 0}.lead{margin-bottom:20px}.bench{margin-top:24px}}
+@media(max-width:570px){.wrap{padding:0 16px}.head{gap:12px;padding:15px 0}.brand{font-size:20px;gap:7px}.logo{width:30px;height:30px}.tabs{padding:3px}.tabs button{font-size:13px;padding:7px 11px;min-height:38px}.toolbar{gap:13px;margin:16px 0 21px}.progress{width:100%}.toolbar select{flex:1;width:100%}.code-head{padding:12px 15px}.code-head span{font-size:12px}.code-area{padding:14px 0}.code-line{font-size:13px;grid-template-columns:33px minmax(0,1fr);line-height:1.78;padding-right:12px}.line-n{font-size:11px;line-height:2.1;padding-right:10px}.box{padding:17px;border-radius:15px}.answers{margin-top:15px}.answer{font-size:14px;padding:11px}.controls{grid-template-columns:1fr;gap:10px}.controls label{margin-bottom:0}.bench-grid{gap:15px}#tiles{gap:7px}.tile{font-size:15px;padding:9px 1px}.lead{margin-bottom:17px}h2{font-size:20px}.trace .spread{gap:8px}.trace-nav button{padding:5px 9px}.switcher button{font-size:14px}.foot{margin-top:12px;padding-top:15px}.foot.spread{gap:0}.head{flex-wrap:wrap}.deck-end{padding:20px;margin-top:20px}.bench .code-box pre{font-size:13px;padding:16px}.code-box{border-radius:15px}}
+@media(max-width:360px){.head{justify-content:center}.tabs{width:100%}.tabs button{flex:1}#tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="head">
+<div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#096756"/><path d="M10 10v9q0 4 4 4h12q4 0 4 4v3M20 10v20M30 10v4q0 4-4 4H14q-4 0-4 4v8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="30" cy="10" r="3" fill="#f6e890"/><circle cx="10" cy="30" r="3" fill="#f6e890"/></svg>Laneproof</div>
+<nav class="tabs" aria-label="Lab mode"><button id="practice-tab" aria-pressed="true">Practice</button><button id="bench-tab" aria-pressed="false">Schedule lab</button></nav>
+</header>
+<noscript><p>Enable JavaScript to use this offline lab, or use the included terminal quiz.</p></noscript>
+<main>
+<section id="practice" aria-label="Prediction exercises">
+<div class="toolbar">
+<select id="chooser" aria-label="Choose an exercise"></select>
+<div class="progress"><div class="progress-note"><span id="attempts"></span><span id="score"></span></div><div id="meter" aria-hidden="true"></div></div>
+</div>
+<div id="exercise">
+<div class="lead"><p class="kicker" id="tag"></p><h1 id="title" tabindex="-1"></h1></div>
+<div class="grid">
+<section aria-label="Code and state trace" id="code-and-trace" tabindex="-1">
+<div class="code-box"><div class="code-head"><span id="file"></span><span class="chip" id="lang"></span></div><div id="code" class="code-area" aria-label="Code fragment"></div></div>
+<p id="assumption" class="code-note"></p>
+<div id="trace" class="trace box" hidden>
+<div class="spread"><h2>State trace</h2><div class="trace-nav"><button id="prev-step" aria-label="Previous step">←</button><span class="mini" id="step-num"></span><button id="next-step" aria-label="Next step">→</button></div></div>
+<div aria-live="polite" aria-atomic="true"><p id="trace-text"></p><div class="trace-state" id="state"></div></div>
+</div>
+</section>
+<section aria-label="Prediction" class="box">
+<h2 id="question"></h2><div id="answers" class="answers"></div>
+<button class="hint" id="hint-btn" aria-expanded="false" aria-controls="hint">Give me a hint</button>
+<p class="tip" id="hint" hidden></p>
+<div id="feedback" role="status" aria-live="polite" class="feedback" hidden></div>
+<button id="jump-trace" class="quiet" hidden>Walk through the code ↑</button>
+<div id="variation" hidden class="stretch"><h3>Change one thing</h3><p id="challenge"></p><button id="solution-btn" class="quiet" aria-expanded="false" aria-controls="solution">Reveal the change</button><p class="tip" id="solution" hidden></p></div>
+<div class="switcher"><button id="back">Previous</button><button id="next" class="primary">Next</button></div>
+<button class="quiet guide-link" id="open-bench" hidden>Try these numbers in the schedule lab →</button>
+</section>
+</div>
+</div>
+<section id="recap" class="deck-end box" hidden><p class="kicker">Session report</p><h1 id="report" tabindex="-1"></h1><p id="review-note"></p><ul id="review"></ul><div class="row"><button id="retry" class="primary">Retry missed questions</button><button id="return">Back to practice</button></div></section>
+</section>
+<section id="bench" class="bench" hidden aria-label="Static schedule lab">
+<div class="lead"><p class="kicker">OpenMP · static scheduling</p><h1 tabindex="-1" id="bench-title">Who gets each iteration?</h1>
+<p class="soft">Set a team size and an explicit chunk size. Select any iteration to see how its owner is calculated. This is an assignment map, not a finish order.</p></div>
+<div class="controls box">
+<div><label for="iters">Iterations <output id="iters-out" for="iters"></output></label><input id="iters" type="range" min="1" max="24" value="12"></div>
+<div><label for="team">Threads <output id="team-out" for="team"></output></label><input id="team" type="range" min="1" max="6" value="3"></div>
+<div><label for="chunk">Chunk size <output id="chunk-out" for="chunk"></output></label><input id="chunk" type="range" min="1" max="8" value="2"></div>
+</div>
+<div class="bench-grid">
+<section class="box"><div class="spread"><h2>Iteration map</h2><button class="quiet" id="default-map">Reset inputs</button></div><div id="tiles" aria-label="Select an iteration"></div>
+<div aria-live="polite" aria-atomic="true"><div class="trace-state" id="formula"></div><p class="soft" id="owner-note"></p></div>
+</section>
+<div><section class="box"><h2>Work per thread</h2><div id="lanes"></div><p id="balance" class="soft"></p></section>
+<div class="code-box"><div class="code-head"><span>Equivalent loop</span><span class="chip">OpenMP</span></div><pre id="sample"></pre></div>
+</div>
+</div>
+<p class="code-note">For a canonical, zero-based loop with the requested team size. Omitting the chunk size or choosing dynamic scheduling changes the rules.</p>
+</section>
+</main>
+<footer class="foot spread"><details><summary>How this lab works</summary><p>Predict the outcome, check your reasoning, then change a line. Traces explain selected states and are not a recording of a live program. Code is shown as text; this file never compiles it. Team sizes are assumed as requested.</p><p id="storage-note"></p></details>
+<button id="reset" class="quiet">Reset progress</button></footer>
+</div>
+<script type="application/json" id="deck">[{"id":"offset-window","order":10,"topic":"C","title":"A shifted window","question":"What pair reaches printf?","code":"int a[] = {4, 7, 2, 9};\nint *p = a + 1;\np[1] += *p;\nprintf(\"%d %d\\n\", a[2], *p);","choices":[["9 7","The write changes a[2]. The pointer still points at a[1]."],["7 9","The values are in the opposite order: a[2] is printed first."],["2 7","p[1] is a slot in a, not a detached copy. Its value changes."]],"answer":1,"hint":"Give the pointer a starting index. Indexing from p adds to that offset.","trace":[[1,"Number the elements from zero.","a = [4, 7, 2, 9]"],[2,"Move one element past the start. The star reads the value there.","p → a[1] · *p = 7"],[3,"One more element over is a[2]. Add 7 to its old value, 2.","a = [4, 7, 9, 9]"],[4,"Read the changed element, then the one under p.","9 7"]],"challenge":"Rewrite the update without p.","solution":"Use a[2] += a[1]; the pointer merely changes the index origin.","stdout":"9 7"},{"id":"cursor-or-value","order":20,"topic":"C","title":"Move or mutate?","question":"Which three values are printed?","code":"int v[] = {3, 8, 5};\nint *p = v;\nint saved = *p++;\n(*p)++;\nprintf(\"%d %d %d\\n\", saved, v[0], v[1]);","choices":[["3 4 8","This would follow a single (*p)++ on the first element, not both lines."],["8 3 9","Postfix ++ yields the old address before moving. saved reads the first element."],["3 3 9","The cursor moves on line 3; line 4 changes the newly selected element."]],"answer":3,"hint":"Postfix ++ binds more tightly than unary *. Parentheses can override that grouping.","trace":[[2,"The cursor initially selects the first slot.","p → v[0]"],[3,"Read through the old pointer, then advance it by one slot before the next statement.","saved = 3 · p → v[1]"],[4,"Parentheses put the increment on the pointed-to integer, not the pointer.","v = [3, 9, 5]"],[5,"saved is a copy; it does not track later changes.","3 3 9"]],"challenge":"Replace *p++ with (*p)++ on line 3. What changes?","solution":"The pointer stays at v[0]. Both increments target it; the output is 3 5 8.","stdout":"3 3 9"},{"id":"stride-sum","order":30,"topic":"C","title":"Every other slot","question":"Which sum survives the loop?","code":"int a[] = {5, 4, 9, 3, 6, 8};\nint sum = 0;\nfor (int i = 1; i \u003c 6; i += 2)\n    sum += a[i];\nprintf(\"%d\\n\", sum);","choices":[["20","That is the sum at even indices. The first index here is 1."],["15","Indices 1, 3 and 5 contribute 4, 3 and 8."],["35","Adding every element would give 35. The increment skips one each time."]],"answer":2,"hint":"Write the indices visited before looking up their values.","trace":[[3,"The initializer runs only once.","i = 1 · sum = 0"],[4,"Read the second element, then advance the index by 2.","sum = 4"],[4,"Index 3 holds 3; index 5 holds 8.","4 + 3 + 8 = 15"],[5,"The next index is 7, so no further element is read.","15"]],"challenge":"Start at i = 0 instead.","solution":"Indices 0, 2 and 4 contribute 5 + 9 + 6 = 20.","stdout":"15"},{"id":"partial-tiles","order":40,"topic":"C","title":"One short tile","question":"How many complete and total tiles are printed?","code":"int n = 14, width = 4;\nint full = n / width;\nint tiles = full + (n % width != 0);\nprintf(\"%d %d\\n\", full, tiles);","choices":[["3 3","The remainder is nonzero, so the final short tile counts."],["4 4","Integer division truncates the positive quotient to 3."],["3 4","Three full tiles fit. Two more elements require a fourth tile."]],"answer":3,"hint":"A comparison in C produces either 0 or 1. Find the remainder first.","trace":[[1,"Four elements fit per tile.","n = 14 · width = 4"],[2,"Integer division counts only complete groups.","full = 3"],[3,"Two elements remain. The comparison is true, which contributes 1.","tiles = 3 + 1"],[4,"The two counts answer different questions.","3 4"]],"challenge":"Set n to 12. Does the formula create an empty tile?","solution":"No. The remainder is zero, so both values are 3. This idiom also avoids adding width - 1 to a potentially large n.","stdout":"3 4"},{"id":"guarded-read","order":50,"topic":"C","title":"The boundary check","question":"What gets printed when every entry is positive?","code":"int a[] = {2, 4, 6};\nint i = 0;\nwhile (i \u003c 3 \u0026\u0026 a[i] \u003e 0)\n    ++i;\nprintf(\"%d\\n\", i);","choices":[["3","The left side becomes false before a[3] can be read."],["2","Two is the last valid index, not the value i keeps after the loop."],["Out-of-bounds read","Short-circuit evaluation prevents the fourth read in this order."]],"answer":1,"hint":"With \u0026\u0026, the right operand is evaluated only if the left operand is true.","trace":[[2,"Begin at the first valid position.","i = 0"],[3,"At indices 0, 1 and 2, both checks succeed.","2 \u003e 0 · 4 \u003e 0 · 6 \u003e 0"],[4,"The third iteration advances beyond the final valid index.","i = 3"],[3,"The bounds check fails. No element at index 3 is read.","false \u0026\u0026 skipped"],[5,"The final index equals the number of positive entries here.","3"]],"challenge":"Could you put a[i] \u003e 0 before i \u003c 3?","solution":"No. For this input that would evaluate a[3], which is outside the array. Test the bound first.","stdout":"3"},{"id":"row-stride","order":60,"topic":"C","title":"How far is one row?","question":"What does the second row contain after the write?","code":"int m[2][3] = {{2, 4, 6}, {1, 3, 5}};\nint (*row)[3] = m;\n++row;\n(*row)[0] += (*row)[2];\nprintf(\"%d %d\\n\", m[1][0], m[1][2]);","choices":[["8 6","Those values would come from editing and printing the first row."],["6 5","The pointer advances by a whole array of three ints. The first cell gains 5."],["1 5","Dereferencing row gives access to the actual row, so the write persists."]],"answer":2,"hint":"Read the declaration as: row is a pointer to an array of three ints.","trace":[[2,"The array expression m points to its first row, not to a detached vector.","row → m[0]"],[3,"One step advances by one row of three integers.","row → m[1] = [1, 3, 5]"],[4,"The first and third cells of that row are combined.","m[1] = [6, 3, 5]"],[5,"Print those same cells from the original matrix.","6 5"]],"challenge":"Use two indices instead of the row pointer.","solution":"Replace the edit with m[1][0] += m[1][2]; the result is unchanged.","stdout":"6 5"},{"id":"chunk-owners","order":70,"topic":"OpenMP","title":"Who gets the tail?","question":"Which thread IDs own iterations 2, 6 and 7, in that order?","code":"int owner[8];\n#pragma omp parallel for num_threads(3) schedule(static, 2)\nfor (int i = 0; i \u003c 8; ++i)\n    owner[i] = omp_get_thread_num();\nprintf(\"%d %d %d\\n\", owner[2], owner[6], owner[7]);","choices":[["1 2 2","The fourth chunk wraps to the first worker, not the last."],["2 0 1","That is cyclic assignment with a chunk size of 1, not 2."],["1 0 0","Chunks of two rotate through T0, T1, T2 and back to T0."]],"answer":3,"hint":"Group consecutive logical iterations into pairs, then hand out the pairs round-robin.","trace":[[2,"The requested team has three threads numbered from zero.","T0 · T1 · T2"],[3,"The loop has four two-iteration chunks.","[0,1] [2,3] [4,5] [6,7]"],[4,"The owner of i is floor(i / 2) modulo 3. Each element has one writer.","0 0 1 1 2 2 0 0"],[5,"Read only positions 2, 6 and 7 after the team joins.","1 0 0"]],"challenge":"Try the schedule bench with 8 iterations, 3 threads and chunk size 1.","solution":"Owners now cycle 0, 1, 2 one iteration at a time. The selected IDs become 2 0 1.","stdout":"1 0 0"},{"id":"local-copies","order":80,"topic":"OpenMP","title":"Separate starting values","question":"What are the outer value and the two saved results?","code":"int x = 5, out[2];\n#pragma omp parallel num_threads(2) firstprivate(x)\n{\n    int t = omp_get_thread_num();\n    x += 2 * t;\n    out[t] = x;\n}\nprintf(\"%d %d %d\\n\", x, out[0], out[1]);","choices":[["5 5 7","Both copies start at 5. Neither writes back to the outer x."],["7 5 7","firstprivate never selects a thread to copy back on exit."],["5 0 2","The original initializes both copies. They do not start at zero."]],"answer":1,"hint":"Keep three boxes for x: one outside and one inside each implicit task.","trace":[[1,"The outer integer exists before the team forms.","outer x = 5"],[2,"Each task receives its own initialized copy.","T0 x = 5 · T1 x = 5"],[5,"T0 adds 0. T1 adds 2. These writes target different objects.","T0 x = 5 · T1 x = 7"],[6,"The shared array receives one writer per element.","out = [5, 7]"],[8,"The original integer keeps its old value.","5 5 7"]],"challenge":"If t is replaced by t + 1 only in the arithmetic, what prints?","solution":"The two increments are 2 and 4. The result is 5 7 9.","stdout":"5 5 7"},{"id":"shared-update","order":90,"topic":"OpenMP","title":"Is the sum guaranteed?","question":"Assuming a two-thread team, what can we safely conclude?","code":"int sum = 0;\n#pragma omp parallel for num_threads(2) schedule(static, 1)\nfor (int i = 1; i \u003c= 4; ++i)\n    sum += i;\nprintf(\"%d\\n\", sum);","choices":[["Always 10","The loop iterations are distributed, but the updates are not synchronized."],["Data race; no guaranteed sum","The read-modify-write operations conflict on shared storage. No numeric answer is portable."],["Always less than 10","A race need not show a visible error. Seeing 10 would not prove correctness."]],"answer":2,"hint":"Separate the read of sum from the write. Who else can access the same object?","trace":[[1,"There is only one accumulator outside the parallel region.","shared sum = 0"],[2,"The static schedule assigns iterations but does not protect the accumulator.","T0: i = 1, 3 · T1: i = 2, 4"],[4,"Two different threads may read and write sum without synchronization.","conflicting access → race"],[5,"A join waits for completion but cannot repair earlier conflicts. No execution is claimed.","result unspecified"]],"challenge":"Fix it without putting the whole loop inside a critical section.","solution":"Add reduction(+:sum) to the directive. The result becomes 10. Keeping the original code and running it repeatedly is not a proof.","stdout":null},{"id":"seeded-reduction","order":100,"topic":"OpenMP","title":"A head start","question":"What is the final sum after combining the private copies?","code":"int sum = 7;\n#pragma omp parallel for num_threads(2) schedule(static, 1) reduction(+:sum)\nfor (int i = 1; i \u003c= 4; ++i)\n    sum += i;\nprintf(\"%d\\n\", sum);","choices":[["10","The original accumulator still participates once in the final combination."],["24","The two private sums start at the additive identity, not at 7."],["17","The initial 7 and the four contributions are combined exactly once."]],"answer":3,"hint":"Distinguish the original value from the initializer for a private + reduction.","trace":[[1,"The original accumulator has a nonzero head start.","sum = 7"],[2,"Private integer addition accumulators start at zero.","T0 = 0 · T1 = 0"],[4,"With chunks of one, the odd and even loop values go to different threads.","T0 = 1 + 3 · T1 = 2 + 4"],[5,"Combine the two contributions with the original once.","7 + 4 + 6 = 17"]],"challenge":"Set sum to zero and request four workers.","solution":"Each contribution is still counted once. The answer is 10, regardless of the partition.","stdout":"17"},{"id":"logical-last","order":110,"topic":"OpenMP","title":"Last by which clock?","question":"What is copied out, regardless of which thread finishes last?","code":"int last = -1;\n#pragma omp parallel for num_threads(2) schedule(static, 1) lastprivate(last)\nfor (int i = 0; i \u003c 5; ++i)\n    last = 10 - i;\nprintf(\"%d\\n\", last);","choices":[["6","The sequentially last iteration is i = 4. Its assignment is copied out."],["7","Thread 1 writes 7 at i = 3. Its finish time does not choose the copy."],["-1","Unlike private alone, lastprivate copies a value back."]],"answer":1,"hint":"Ignore the wall clock. Identify the last iteration in the original serial loop.","trace":[[2,"Private values will not overwrite each other during the loop.","T0: 0, 2, 4 · T1: 1, 3"],[3,"The logically final iteration has index 4.","i_last = 4"],[4,"That iteration assigns 10 minus 4.","last = 6"],[5,"The original receives that value on completion.","6"]],"challenge":"Reverse the loop to run from 4 down to 0.","solution":"Now the sequentially last iteration has i = 0, so last becomes 10.","stdout":"6"},{"id":"fence-between-phases","order":120,"topic":"OpenMP","title":"Across the barrier","question":"What values are copied from the opposite thread?","code":"int a[2] = {0, 0}, out[2];\n#pragma omp parallel num_threads(2)\n{\n    int t = omp_get_thread_num();\n    a[t] = 10 + t;\n    #pragma omp barrier\n    out[t] = a[1 - t];\n}\nprintf(\"%d %d\\n\", out[0], out[1]);","choices":[["10 11","That is a, but each thread reads the opposite element when writing out."],["11 10","Both writes complete before either crossed read, thanks to the barrier."],["0 0","The explicit barrier prevents either thread from reading before both writes complete."]],"answer":2,"hint":"Divide the block at the barrier. Complete the first phase for both threads before the second.","trace":[[4,"Each worker has a distinct private t.","T0: t = 0 · T1: t = 1"],[5,"Each thread initializes its own array slot.","a = [10, 11] after both writes"],[6,"The threads synchronize here, making the first phase visible.","both workers arrive"],[7,"Thread 0 reads a[1]. Thread 1 reads a[0].","out = [11, 10]"],[9,"The join finishes before the print.","11 10"]],"challenge":"Would removing the explicit barrier preserve the guarantee?","solution":"No. A crossed read could conflict with the opposite thread's write before the final join. The program would have a data race.","stdout":"11 10"},{"id":"atomic-ticket","order":130,"topic":"OpenMP","title":"Tickets without a queue","question":"What does synchronization guarantee about the two tickets?","code":"int next = 0, ticket[2];\n#pragma omp parallel num_threads(2)\n{\n    int t = omp_get_thread_num();\n    #pragma omp atomic capture\n    ticket[t] = next++;\n}\nprintf(\"%d %d\\n\", ticket[0], ticket[1]);","choices":[["Always 0 1","Thread numbers do not determine the order in which atomic updates occur."],["A data race on next","Atomic capture protects the access to next. ticket elements have distinct writers."],["Either 0 1 or 1 0","The two old values are distinct. Which thread claims 0 is not specified."]],"answer":3,"hint":"Atomicity guarantees indivisible updates. Does it also choose the first thread?","trace":[[1,"Both workers will use one shared ticket counter.","next = 0"],[5,"The first atomic operation captures the old 0 and advances the counter.","winner gets 0 · next = 1"],[6,"The other operation captures the old 1 and advances again.","other gets 1 · next = 2"],[8,"Either worker can win. This nondeterminism is well-defined, unlike the sum race.","0 1 or 1 0"]],"challenge":"What if the only print is the value of next after the join?","solution":"Both increments complete once, so next is 2. The identity of the first worker no longer matters.","stdout":null},{"id":"collapsed-grid","order":140,"topic":"OpenMP","title":"Flatten a grid","question":"Which worker owns cells (0,2), (1,0) and (1,2)?","code":"int who[2][3];\n#pragma omp parallel for collapse(2) num_threads(2) schedule(static, 2)\nfor (int r = 0; r \u003c 2; ++r)\n    for (int c = 0; c \u003c 3; ++c)\n        who[r][c] = omp_get_thread_num();\nprintf(\"%d %d %d\\n\", who[0][2], who[1][0], who[1][2]);","choices":[["1 1 0","Flattening produces logical positions 2, 3 and 5. The chunk owners are 1, 1 and 0."],["0 1 1","That would assign each whole row to a separate worker. Here the chunk crosses rows."],["0 1 0","The chunk size is 2, so positions 2 and 3 belong to the same worker."]],"answer":1,"hint":"Label each cell with its zero-based logical iteration: 3 * r + c.","trace":[[2,"collapse(2) lets the two loops form one six-iteration space.","2 × 3 = 6"],[4,"Number the cells in original nested-loop order.","[0,1,2] [3,4,5]"],[5,"The middle two-iteration chunk crosses the row boundary.","T0: 0,1 · T1: 2,3 · T0: 4,5"],[6,"Lookup the requested cells using their logical indices.","1 1 0"]],"challenge":"Keep collapse(2) and change the chunk size to 3.","solution":"Each three-element row now forms a whole chunk. The selected cells print 0 1 1.","stdout":"1 1 0"}]</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const deck = JSON.parse(el("deck").textContent);
+const mk = (tag, cls, txt) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt !== undefined) n.textContent = txt;
+  return n;
+};
+const pad = n => String(n).padStart(2, "0");
+let hash = 0;
+for (const c of el("deck").textContent) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619);
+const key = "laneproof.1." + (hash >>> 0).toString(16);
+let selected = Array(deck.length).fill(null), current = 0, step = 0, focusedTile = 0;
+function ephemeral() {
+  el("storage-note").textContent = "This browser does not allow local storage here. Progress lasts until you close or reload this page. Nothing is uploaded.";
+}
+try {
+  el("storage-note").textContent = "Progress is kept only in this browser when local storage is available. The reset button clears these answers. No network connection or account is needed.";
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (saved && Array.isArray(saved.answers) && saved.answers.length === deck.length &&
+      saved.answers.every((a,i) => a === null || (Number.isInteger(a) && a >= 1 && a <= deck[i].choices.length))) {
+    selected = saved.answers;
+    if (Number.isInteger(saved.index) && saved.index >= 0 && saved.index < deck.length) current = saved.index;
+  }
+} catch (_) { ephemeral(); }
+function save() {
+  try { localStorage.setItem(key, JSON.stringify({answers:selected, index:current})); }
+  catch (_) { ephemeral(); }
+}
+const colorCode = (element, line) => {
+  const parts = line.split(/("(?:\\.|[^"\\])*"|#pragma|\b(?:int|char|float|double|long|unsigned|const|for|if|else|while|printf|omp_get_thread_num|omp|parallel|schedule|reduction|num_threads|firstprivate|lastprivate|barrier|atomic|capture|collapse|static|\d+)\b)/g);
+  parts.forEach((p,i) => {
+    if (i % 2 === 0) { element.append(document.createTextNode(p)); return; }
+    const type = /^["0-9]/.test(p) ? "literal" : /^(printf|omp_get_thread_num)$/.test(p) ? "fn" :
+      /^(int|float|char|double|long|unsigned|const)$/.test(p) ? "type" : "key";
+    element.append(mk("span","token-" + type,p));
+  });
+};
+function updateMeter() {
+  const count = selected.filter(x => x !== null).length;
+  const score = selected.filter((a,i) => a === deck[i].answer).length;
+  el("score").textContent = score + " correct";
+  el("attempts").textContent = count + " of " + deck.length + " answered";
+  el("meter").replaceChildren();
+  selected.forEach((a,i) => {
+    const state = a === null ? "" : a === deck[i].answer ? "right" : "wrong";
+    el("meter").append(mk("span","dot " + state));
+    el("chooser").options[i].textContent = pad(i + 1) + "  " + deck[i].title +
+      (state === "right" ? "  ✓" : state === "wrong" ? "  · Review" : "");
+  });
+}
+function trace(d) {
+  const [line, text, state] = d.trace[step];
+  el("trace").hidden = false;
+  el("step-num").textContent = (step + 1) + " / " + d.trace.length;
+  el("trace-text").textContent = "Line " + line + ". " + text;
+  el("state").textContent = state;
+  el("prev-step").disabled = step === 0;
+  el("next-step").disabled = step === d.trace.length - 1;
+  Array.from(el("code").children).forEach((row, i) => row.classList.toggle("active", i === line - 1));
+}
+function feedback(d) {
+  const pick = selected[current];
+  const good = pick === d.answer;
+  Array.from(el("answers").children).forEach((b,i) => {
+    b.disabled = true;
+    if (i + 1 === d.answer) {
+      b.classList.add("correct");
+      b.append(mk("span","status",good ? "Correct" : "Answer"));
+    } else if (i + 1 === pick) {
+      b.classList.add("incorrect");
+      b.append(mk("span","status","Your pick"));
+    }
+  });
+  const box = el("feedback");
+  box.hidden = el("variation").hidden = el("jump-trace").hidden = false;
+  el("hint").hidden = el("hint-btn").hidden = true;
+  box.className = "feedback " + (good ? "right" : "wrong");
+  box.replaceChildren(mk("strong","",good ? "That’s right." : "Not quite."), mk("p","",d.choices[pick-1][1]));
+  if (!good) box.append(mk("p","",d.choices[d.answer-1][1]));
+  el("open-bench").hidden = !["chunk-owners","collapsed-grid"].includes(d.id);
+  el("next").textContent = current + 1 < deck.length && (!retrying || selected.slice(current+1).includes(null)) ? "Next →" : "See results";
+  trace(d);
+  updateMeter();
+}
+function fold(name, show, openText, closeText) {
+  el(name).hidden = !show;
+  el(name + "-btn").textContent = show ? closeText : openText;
+  el(name + "-btn").setAttribute("aria-expanded", String(show));
+}
+function show(index, focus = true) {
+  current = index; step = 0;
+  el("recap").hidden = true; el("exercise").hidden = false;
+  const d = deck[index];
+  el("chooser").value = String(index);
+  el("tag").textContent = d.topic + "  /  Exercise " + pad(index + 1) + " of " + pad(deck.length);
+  el("title").textContent = d.title;
+  el("file").textContent = d.id + ".c";
+  el("lang").textContent = d.topic === "C" ? "C11" : "C11 + OpenMP";
+  el("assumption").textContent = d.topic === "C" ?
+    "Inside main, with stdio.h included. Read array indices from zero." :
+    "Assume OpenMP is enabled and the requested team size is available.";
+  el("question").textContent = d.question;
+  el("hint").textContent = d.hint;
+  el("challenge").textContent = d.challenge;
+  el("solution").textContent = d.solution;
+  el("hint-btn").hidden = false;
+  fold("hint",false,"Give me a hint","Hide hint");
+  fold("solution",false,"Reveal the change","Hide the change");
+  ["trace","feedback","variation","open-bench","jump-trace"].forEach(id => el(id).hidden = true);
+  el("code").replaceChildren();
+  d.code.split("\n").forEach((line, i) => {
+    const row = mk("div","code-line");
+    const label = mk("span","line-n",String(i + 1));
+    label.setAttribute("aria-hidden","true");
+    const text = mk("span","src");
+    colorCode(text,line);
+    row.append(label,text);
+    el("code").append(row);
+  });
+  el("answers").replaceChildren();
+  d.choices.forEach(([label], i) => {
+    const b = mk("button","answer");
+    b.append(mk("span","key",String.fromCharCode(65+i)), mk("span","",label));
+    b.addEventListener("click",() => {
+      if (selected[current] !== null) return;
+      selected[current] = i + 1; save(); feedback(d);
+      if (window.innerWidth <= 880) el("feedback").scrollIntoView({block:"center"});
+    });
+    el("answers").append(b);
+  });
+  el("back").disabled = current === 0;
+  el("next").textContent = current + 1 < deck.length ? "Skip →" : "See results";
+  if (selected[current] !== null) feedback(d);
+  updateMeter();
+  save();
+  if (focus) { el("title").focus({preventScroll:true}); window.scrollTo(0,0); }
+}
+function finish() {
+  const missed = deck.map((d,i) => i).filter(i => selected[i] !== deck[i].answer);
+  el("exercise").hidden = true; el("recap").hidden = false;
+  el("chooser").selectedIndex = -1;
+  el("report").textContent = (deck.length - missed.length) + " of " + deck.length + " correct";
+  el("review-note").textContent = missed.length ?
+    "Open any item to inspect your answer, or retry missed and skipped questions." :
+    "Every prediction is correct. Try changing a chunk size in the schedule lab.";
+  el("review").replaceChildren();
+  missed.forEach(i => {
+    const b = mk("button","",pad(i+1) + ". " + deck[i].title + (selected[i] === null ? " · Skipped" : " · Review"));
+    b.onclick = () => show(i);
+    const li = mk("li"); li.append(b); el("review").append(li);
+  });
+  el("retry").hidden = !missed.length;
+  el("retry").onclick = () => {
+    missed.forEach(i => selected[i] = null);
+    show(missed[0]);
+  };
+  el("report").focus({preventScroll:true}); window.scrollTo(0,0);
+}
+function navigate(forward) {
+  if (forward && current === deck.length-1) { finish(); return; }
+  if (forward) {
+    const next = selected.findIndex((v,i) => i > current && v === null);
+    // Preserve the full deck order for ordinary browsing, including previously answered items.
+    if (retrying && next < 0) { finish(); return; }
+    show(retrying ? next : current + 1);
+  } else if (current > 0) show(current - 1);
+}
+let retrying = false;
+el("retry").addEventListener("click",() => { retrying = true; });
+deck.forEach((d,i) => {
+  const opt = mk("option","",d.title); opt.value = String(i); el("chooser").append(opt);
+});
+el("chooser").onchange = () => { retrying = false; show(Number(el("chooser").value)); };
+el("jump-trace").onclick = () => {
+  el("code-and-trace").focus({preventScroll:true});
+  el("code-and-trace").scrollIntoView({block:"start"});
+};
+el("back").onclick = () => navigate(false);
+el("next").onclick = () => navigate(true);
+el("return").onclick = () => { retrying = false; show(current); };
+el("hint-btn").onclick = () => fold("hint",el("hint").hidden,"Give me a hint","Hide hint");
+el("solution-btn").onclick = () => fold("solution",el("solution").hidden,"Reveal the change","Hide the change");
+el("prev-step").onclick = () => { if (step > 0) {step--; trace(deck[current]);} };
+el("next-step").onclick = () => { if (step + 1 < deck[current].trace.length) {step++; trace(deck[current]);} };
+function setMode(bench) {
+  el("bench").hidden = !bench; el("practice").hidden = bench;
+  el("bench-tab").setAttribute("aria-pressed",String(bench));
+  el("practice-tab").setAttribute("aria-pressed",String(!bench));
+  el("reset").hidden = bench;
+  if (bench) draw();
+  window.scrollTo(0,0);
+}
+el("practice-tab").onclick = () => setMode(false);
+el("bench-tab").onclick = () => setMode(true);
+el("reset").onclick = () => {
+  if (selected.some(x => x !== null) && !window.confirm("Clear all answers on this device?")) return;
+  selected.fill(null); retrying = false; show(0);
+};
+function draw() {
+  const n = Number(el("iters").value), t = Number(el("team").value), c = Number(el("chunk").value);
+  for (const id of ["iters","team","chunk"]) el(id + "-out").value = el(id).value;
+  const lanes = Array.from({length:t},() => []);
+  focusedTile = Math.min(focusedTile,n-1);
+  el("tiles").replaceChildren();
+  for (let i=0; i<n; i++) {
+    const owner = Math.floor(i/c) % t;
+    lanes[owner].push(i);
+    const b = mk("button","tile t" + owner,String(i));
+    b.append(mk("small","","T" + owner));
+    b.setAttribute("aria-label","Iteration " + i + ", thread " + owner);
+    b.setAttribute("aria-pressed",String(focusedTile === i));
+    b.onclick = () => { focusedTile = i; draw(); el("tiles").children[i].focus({preventScroll:true}); };
+    el("tiles").append(b);
+  }
+  el("lanes").replaceChildren();
+  lanes.forEach((work,i) => {
+    const row = mk("div","lane t" + i);
+    row.append(mk("b","","T" + i), mk("code","",work.length ? work.join(", ") : "idle"));
+    el("lanes").append(row);
+  });
+  const sizes = lanes.map(x => x.length), delta = Math.max(...sizes)-Math.min(...sizes);
+  el("balance").textContent = delta === 0 ? "Same iteration count on every thread." :
+    "Busiest minus lightest: " + delta + (delta === 1 ? " iteration." : " iterations.");
+  const k = Math.floor(focusedTile/c), owner = k % t;
+  el("formula").textContent = "⌊" + focusedTile + " / " + c + "⌋ mod " + t + " = " + k + " mod " + t + " = " + owner;
+  el("owner-note").textContent = "Iteration " + focusedTile + " is in chunk " + k +
+    " (numbered from zero). That chunk belongs to T" + owner + ".";
+  el("sample").textContent = "int owner[" + n + "];\n#pragma omp parallel for num_threads(" + t +
+    ") schedule(static, " + c + ")\nfor (int i = 0; i < " + n + "; ++i)\n    owner[i] = omp_get_thread_num();";
+}
+function setInputs(n,t,c,i) {
+  el("iters").value = n; el("team").value = t; el("chunk").value = c; focusedTile = i;
+  draw();
+}
+["iters","team","chunk"].forEach(id => el(id).oninput = draw);
+el("default-map").onclick = () => setInputs(12,3,2,0);
+el("open-bench").onclick = () => {
+  if (deck[current].id === "collapsed-grid") setInputs(6,2,2,3);
+  else setInputs(8,3,2,6);
+  setMode(true);
+};
+show(current,false);
+</script>
+</body>
+</html>

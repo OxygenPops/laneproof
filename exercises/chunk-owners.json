@@ -1,0 +1,49 @@
+{
+  "id": "chunk-owners",
+  "order": 70,
+  "topic": "OpenMP",
+  "title": "Who gets the tail?",
+  "question": "Which thread IDs own iterations 2, 6 and 7, in that order?",
+  "code": "int owner[8];\n#pragma omp parallel for num_threads(3) schedule(static, 2)\nfor (int i = 0; i < 8; ++i)\n    owner[i] = omp_get_thread_num();\nprintf(\"%d %d %d\\n\", owner[2], owner[6], owner[7]);",
+  "choices": [
+    [
+      "1 2 2",
+      "The fourth chunk wraps to the first worker, not the last."
+    ],
+    [
+      "2 0 1",
+      "That is cyclic assignment with a chunk size of 1, not 2."
+    ],
+    [
+      "1 0 0",
+      "Chunks of two rotate through T0, T1, T2 and back to T0."
+    ]
+  ],
+  "answer": 3,
+  "hint": "Group consecutive logical iterations into pairs, then hand out the pairs round-robin.",
+  "trace": [
+    [
+      2,
+      "The requested team has three threads numbered from zero.",
+      "T0 · T1 · T2"
+    ],
+    [
+      3,
+      "The loop has four two-iteration chunks.",
+      "[0,1] [2,3] [4,5] [6,7]"
+    ],
+    [
+      4,
+      "The owner of i is floor(i / 2) modulo 3. Each element has one writer.",
+      "0 0 1 1 2 2 0 0"
+    ],
+    [
+      5,
+      "Read only positions 2, 6 and 7 after the team joins.",
+      "1 0 0"
+    ]
+  ],
+  "challenge": "Try the schedule bench with 8 iterations, 3 threads and chunk size 1.",
+  "solution": "Owners now cycle 0, 1, 2 one iteration at a time. The selected IDs become 2 0 1.",
+  "stdout": "1 0 0"
+}

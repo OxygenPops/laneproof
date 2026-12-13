@@ -1,0 +1,54 @@
+{
+  "id": "fence-between-phases",
+  "order": 120,
+  "topic": "OpenMP",
+  "title": "Across the barrier",
+  "question": "What values are copied from the opposite thread?",
+  "code": "int a[2] = {0, 0}, out[2];\n#pragma omp parallel num_threads(2)\n{\n    int t = omp_get_thread_num();\n    a[t] = 10 + t;\n    #pragma omp barrier\n    out[t] = a[1 - t];\n}\nprintf(\"%d %d\\n\", out[0], out[1]);",
+  "choices": [
+    [
+      "10 11",
+      "That is a, but each thread reads the opposite element when writing out."
+    ],
+    [
+      "11 10",
+      "Both writes complete before either crossed read, thanks to the barrier."
+    ],
+    [
+      "0 0",
+      "The explicit barrier prevents either thread from reading before both writes complete."
+    ]
+  ],
+  "answer": 2,
+  "hint": "Divide the block at the barrier. Complete the first phase for both threads before the second.",
+  "trace": [
+    [
+      4,
+      "Each worker has a distinct private t.",
+      "T0: t = 0 · T1: t = 1"
+    ],
+    [
+      5,
+      "Each thread initializes its own array slot.",
+      "a = [10, 11] after both writes"
+    ],
+    [
+      6,
+      "The threads synchronize here, making the first phase visible.",
+      "both workers arrive"
+    ],
+    [
+      7,
+      "Thread 0 reads a[1]. Thread 1 reads a[0].",
+      "out = [11, 10]"
+    ],
+    [
+      9,
+      "The join finishes before the print.",
+      "11 10"
+    ]
+  ],
+  "challenge": "Would removing the explicit barrier preserve the guarantee?",
+  "solution": "No. A crossed read could conflict with the opposite thread's write before the final join. The program would have a data race.",
+  "stdout": "11 10"
+}

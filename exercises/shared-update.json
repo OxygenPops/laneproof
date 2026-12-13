@@ -1,0 +1,49 @@
+{
+  "id": "shared-update",
+  "order": 90,
+  "topic": "OpenMP",
+  "title": "Is the sum guaranteed?",
+  "question": "Assuming a two-thread team, what can we safely conclude?",
+  "code": "int sum = 0;\n#pragma omp parallel for num_threads(2) schedule(static, 1)\nfor (int i = 1; i <= 4; ++i)\n    sum += i;\nprintf(\"%d\\n\", sum);",
+  "choices": [
+    [
+      "Always 10",
+      "The loop iterations are distributed, but the updates are not synchronized."
+    ],
+    [
+      "Data race; no guaranteed sum",
+      "The read-modify-write operations conflict on shared storage. No numeric answer is portable."
+    ],
+    [
+      "Always less than 10",
+      "A race need not show a visible error. Seeing 10 would not prove correctness."
+    ]
+  ],
+  "answer": 2,
+  "hint": "Separate the read of sum from the write. Who else can access the same object?",
+  "trace": [
+    [
+      1,
+      "There is only one accumulator outside the parallel region.",
+      "shared sum = 0"
+    ],
+    [
+      2,
+      "The static schedule assigns iterations but does not protect the accumulator.",
+      "T0: i = 1, 3 · T1: i = 2, 4"
+    ],
+    [
+      4,
+      "Two different threads may read and write sum without synchronization.",
+      "conflicting access → race"
+    ],
+    [
+      5,
+      "A join waits for completion but cannot repair earlier conflicts. No execution is claimed.",
+      "result unspecified"
+    ]
+  ],
+  "challenge": "Fix it without putting the whole loop inside a critical section.",
+  "solution": "Add reduction(+:sum) to the directive. The result becomes 10. Keeping the original code and running it repeatedly is not a proof.",
+  "stdout": null
+}

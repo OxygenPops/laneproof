@@ -1,0 +1,49 @@
+{
+  "id": "row-stride",
+  "order": 60,
+  "topic": "C",
+  "title": "How far is one row?",
+  "question": "What does the second row contain after the write?",
+  "code": "int m[2][3] = {{2, 4, 6}, {1, 3, 5}};\nint (*row)[3] = m;\n++row;\n(*row)[0] += (*row)[2];\nprintf(\"%d %d\\n\", m[1][0], m[1][2]);",
+  "choices": [
+    [
+      "8 6",
+      "Those values would come from editing and printing the first row."
+    ],
+    [
+      "6 5",
+      "The pointer advances by a whole array of three ints. The first cell gains 5."
+    ],
+    [
+      "1 5",
+      "Dereferencing row gives access to the actual row, so the write persists."
+    ]
+  ],
+  "answer": 2,
+  "hint": "Read the declaration as: row is a pointer to an array of three ints.",
+  "trace": [
+    [
+      2,
+      "The array expression m points to its first row, not to a detached vector.",
+      "row → m[0]"
+    ],
+    [
+      3,
+      "One step advances by one row of three integers.",
+      "row → m[1] = [1, 3, 5]"
+    ],
+    [
+      4,
+      "The first and third cells of that row are combined.",
+      "m[1] = [6, 3, 5]"
+    ],
+    [
+      5,
+      "Print those same cells from the original matrix.",
+      "6 5"
+    ]
+  ],
+  "challenge": "Use two indices instead of the row pointer.",
+  "solution": "Replace the edit with m[1][0] += m[1][2]; the result is unchanged.",
+  "stdout": "6 5"
+}

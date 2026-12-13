@@ -1,0 +1,49 @@
+{
+  "id": "offset-window",
+  "order": 10,
+  "topic": "C",
+  "title": "A shifted window",
+  "question": "What pair reaches printf?",
+  "code": "int a[] = {4, 7, 2, 9};\nint *p = a + 1;\np[1] += *p;\nprintf(\"%d %d\\n\", a[2], *p);",
+  "choices": [
+    [
+      "9 7",
+      "The write changes a[2]. The pointer still points at a[1]."
+    ],
+    [
+      "7 9",
+      "The values are in the opposite order: a[2] is printed first."
+    ],
+    [
+      "2 7",
+      "p[1] is a slot in a, not a detached copy. Its value changes."
+    ]
+  ],
+  "answer": 1,
+  "hint": "Give the pointer a starting index. Indexing from p adds to that offset.",
+  "trace": [
+    [
+      1,
+      "Number the elements from zero.",
+      "a = [4, 7, 2, 9]"
+    ],
+    [
+      2,
+      "Move one element past the start. The star reads the value there.",
+      "p → a[1] · *p = 7"
+    ],
+    [
+      3,
+      "One more element over is a[2]. Add 7 to its old value, 2.",
+      "a = [4, 7, 9, 9]"
+    ],
+    [
+      4,
+      "Read the changed element, then the one under p.",
+      "9 7"
+    ]
+  ],
+  "challenge": "Rewrite the update without p.",
+  "solution": "Use a[2] += a[1]; the pointer merely changes the index origin.",
+  "stdout": "9 7"
+}

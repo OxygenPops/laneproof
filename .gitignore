@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.zip
+.venv/
+.DS_Store
+*.tmp
+/learners.html
+/instructor.html
+/workshop.html
+/worksheet.html
