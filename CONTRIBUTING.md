@@ -2,23 +2,34 @@
 
 The best additions teach a misconception that a compiler run cannot explain by itself. A new exercise, a counterexample, a portability report or a focused accessibility improvement is welcome. See [ideas with acceptance criteria](docs/ROADMAP.md). Do not submit class assessments, scraped exercises, private student data or material you cannot license. By submitting work you agree to its distribution under this project's MIT license.
 
+## Start with one drill
+
+1. Open the [live lab](https://oxygenpops.github.io/laneproof/) and choose a drill. If you find a mistake or confusing explanation, use **Report a problem on GitHub** below the exercise. It only opens a draft with the exercise ID and release version; nothing is submitted for you.
+2. State the line or trace step, what you expected, and which rule supports your interpretation. Check the [open issues](https://github.com/OxygenPops/laneproof/issues) for duplicates. Want to do a walkthrough or write code instead? Pick an [open starter issue](https://github.com/OxygenPops/laneproof/contribute).
+
 ## Add one exercise
 
-1. Copy [offset-window.json](exercises/offset-window.json) for an exact output, or [atomic-ticket.json](exercises/atomic-ticket.json) for a reasoning question. Use a new lowercase slug as the filename and `id`, and a unique positive `order`. Leave existing order values stable.
+1. Copy [offset-window.json](exercises/offset-window.json) for an exact output, or [atomic-ticket.json](exercises/atomic-ticket.json) for a reasoning question, **outside** the `exercises/` directory. Use a new lowercase slug as the filename and `id`, and a unique positive `order`. Leave existing order values stable.
 2. Write an original fragment that fits inside `main`. The generator includes `stdio.h`, and for OpenMP it adds `omp.h` and calls `omp_set_dynamic(0)`. Use small values, valid array indices and explicit team sizes. Do not read files, touch the network, invoke processes, use uncontrolled loops or request more than six threads.
 3. Predict the result **before** running anything. Explain each plausible wrong answer. Number the code lines from 1, excluding the wrapper. Add at least two trace states and a useful variation.
-4. Validate, preview and rebuild using the commands below. Include the new JSON and the rebuilt `index.html`; never edit the generated file directly. Check that another person can understand the trace without a compiler.
-5. In your pull request, identify the misconception, cite the relevant language rule, state what you tested and disclose any assistance used. A passing test is evidence, not proof that the language guarantees an answer.
+4. Make a private preview of just your draft. This requires only Python, not GCC or OpenMP. Open `draft-preview.html` in a browser and try a wrong answer, a trace step, and the variation.
+
+```sh
+python3 laneproof.py preview your-exercise.json
+```
+
+Add `--force` to refresh your preview. It is clearly marked as a draft, does not save answers or offer public reporting, and does not change the deck. If there is an error, the command identifies the draft file and the first failing check.
+
+5. Once it reads well, move the JSON into `exercises/`, check the combined deck, and regenerate the app. Include the JSON and rebuilt `index.html` in a focused pull request; leave out `draft-preview.html`.
 
 ```sh
 python3 laneproof.py check
-python3 laneproof.py play --id offset-window
 python3 laneproof.py build --force
 python3 laneproof.py check --site
 python3 -m unittest discover -s tests -v
 ```
 
-Replace `offset-window` with your new exercise ID. Inspect the generated C with `python3 laneproof.py source YOUR-ID`. Only run `python3 tools/prove.py --trust-code` on a checkout whose executable code you trust. Reviewers should inspect changes to Python, C, HTML, workflow files and the generated document before invoking them.
+In the pull request, identify the misconception, cite the relevant rule, state what you tested, and disclose any assistance used. A passing test is evidence, not proof that the language guarantees an answer. To inspect the complete C program, run `python3 laneproof.py source YOUR-ID` once the JSON is in the deck. Only run `python3 tools/prove.py --trust-code` on a checkout whose executable code you trust. Review changes to Python, C, HTML, workflows and the generated document before invoking them.
 
 ## Data contract
 

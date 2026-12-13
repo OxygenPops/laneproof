@@ -166,6 +166,37 @@ class Terminal(unittest.TestCase):
             self.assertIn("exists", cli("build", "-o", str(path), success=False))
             self.assertIn("must end", cli("build", "-o", str(path)+".txt", success=False))
 
+    def test_draft_preview_stays_outside_deck(self):
+        card = lp.load_deck()[0].copy()
+        card.update(id="draft-pointer", title="A draft <script> sample", order=1234)
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            draft, output = root / "draft-pointer.json", root / "preview.html"
+            draft.write_text(json.dumps(card), encoding="utf8")
+            before = (ROOT / "index.html").read_bytes()
+            cli("preview", str(draft), "-o", str(output))
+            page = output.read_text(encoding="utf8")
+            self.assertIn("const preview = true;", page)
+            self.assertNotIn("<script> sample", page)
+            blob = re.search(r'<script type="application/json" id="deck">(.*?)</script>', page, re.S)
+            self.assertEqual(json.loads(blob[1]), [card])
+            self.assertIn("exists", cli("preview", str(draft), "-o", str(output), success=False))
+            self.assertEqual((ROOT / "index.html").read_bytes(), before)
+            self.assertNotIn(card["id"], cli("list"))
+
+    def test_draft_preview_rejects_invalid_cards_before_writing(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            draft, output = root / "wrong-id.json", root / "preview.html"
+            draft.write_text(json.dumps(lp.load_deck()[0]), encoding="utf8")
+            error = cli("preview", str(draft), "-o", str(output), success=False)
+            self.assertIn("wrong-id.json", error)
+            self.assertIn("id must match", error)
+            self.assertFalse(output.exists())
+            draft.write_text('{"id":"draft","id":"duplicate"}', encoding="utf8")
+            self.assertIn("duplicate JSON key", cli("preview", str(draft), "-o", str(output), success=False))
+            self.assertFalse(output.exists())
+
     def test_worksheet_and_teacher_key_match(self):
         with tempfile.TemporaryDirectory() as name:
             heads = []

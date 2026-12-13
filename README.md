@@ -2,7 +2,11 @@
 
 **Predict an output. Trace the state. Change one line.** An offline lab for learning C and OpenMP without an IDE, a GPU, or a working compiler.
 
-Start with [index.html](index.html): download the file and open it in a browser with JavaScript enabled. It contains the entire practice deck and schedule lab. If a preview shows only text, save the file first and open the saved copy with a browser. No login, external assets, analytics or network requests. Progress is local to a browser when storage is available.
+**[Launch the lab](https://oxygenpops.github.io/laneproof/)** · [Start with OpenMP](https://oxygenpops.github.io/laneproof/#openmp) · [Explore the schedule lab](https://oxygenpops.github.io/laneproof/#schedule)
+
+Already comfortable with C? Choose **OpenMP** to skip the refresher. The chooser, score and retry list follow the selected topic. Link to an individual drill when sharing a lesson, for example [A head start](https://oxygenpops.github.io/laneproof/#exercise=seeded-reduction).
+
+For offline use, download **Laneproof-Offline.html** from the [latest release](https://github.com/OxygenPops/laneproof/releases/latest) and open it in a browser with JavaScript enabled. This one file contains the entire deck and schedule lab. No login, external assets, analytics or network requests are needed. Progress stays in your browser when local storage is available. GitHub links are optional.
 
 An example: with **8 iterations, 3 threads and a static chunk of 2**, which worker gets iteration 6?
 
@@ -62,6 +66,8 @@ The verifier compiles deterministic examples with warnings as errors at `-O0` an
 
 ## Contribute
 
-A new lesson is one JSON file plus the regenerated HTML. Start with [the contributor walkthrough](CONTRIBUTING.md) or [open design work](docs/ROADMAP.md). Report a wrong answer with the exercise ID, the disputed step and the relevant language rule. Reproducible explanations matter more than a single compiler run.
+You can help without setting up a compiler. Try one drill and use **Report a problem on GitHub** under it if the explanation is unclear; the issue draft includes the exercise ID. Or pick one of the [good first issues](https://github.com/OxygenPops/laneproof/contribute).
+
+A new lesson is one JSON file plus the regenerated HTML. Preview a draft before adding it to the deck using the [contributor walkthrough](CONTRIBUTING.md). For longer tasks, see [open design work](docs/ROADMAP.md).
 
 **License:** [MIT](LICENSE). The examples and instructional prose are original, AI-assisted material for this project. It is independent of any institution or course. Sources for the language rules are in [Semantics](docs/SEMANTICS.md).

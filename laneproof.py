@@ -11,7 +11,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 TOPICS = ("C", "OpenMP")
 FIELDS = {
     "id", "order", "topic", "title", "question", "code", "choices", "answer",
@@ -74,19 +74,27 @@ def validate(d, stem):
     return d
 
 
+def load_card(path):
+    """Load one validated card without reading or modifying the deck."""
+    f = Path(path)
+    try:
+        require(f.suffix == ".json", "exercise filename must end in .json")
+        require(not f.is_symlink(), "symlinks are not supported")
+        return validate(json.loads(f.read_text(encoding="utf8"), object_pairs_hook=pairs_to_dict),
+                        f.stem)
+    except (OSError, ValueError) as exc:
+        raise Invalid(f"{f.name}: {exc}") from exc
+
+
 def load_deck(path=None):
     directory = Path(path) if path else ROOT / "exercises"
     cards, orders = [], set()
     for f in sorted(directory.glob("*.json")):
-        try:
-            require(not f.is_symlink(), "symlinks are not supported")
-            d = validate(json.loads(f.read_text(encoding="utf8"), object_pairs_hook=pairs_to_dict),
-                         f.stem)
-            require(d["order"] not in orders, f"duplicate order {d['order']}")
-            orders.add(d["order"])
-            cards.append(d)
-        except (OSError, ValueError) as exc:
-            raise Invalid(f"{f.name}: {exc}") from exc
+        d = load_card(f)
+        if d["order"] in orders:
+            raise Invalid(f"{f.name}: duplicate order {d['order']}")
+        orders.add(d["order"])
+        cards.append(d)
     require(cards, f"no exercise JSON files found at {directory}")
     return sorted(cards, key=lambda d: d["order"])
 
@@ -121,9 +129,12 @@ def licensed_html(content):
     return content.replace("<!doctype html>", "<!doctype html>\n<!--\n" + notice + "\n-->\n", 1)
 
 
-def render_site(deck):
+def render_site(deck, *, preview=False):
     template = (ROOT / "web" / "lab.html").read_text(encoding="utf8")
-    require(template.count("%%EXERCISE_DATA%%") == 1, "missing or duplicate exercise marker")
+    for marker in ("%%EXERCISE_DATA%%", "%%PREVIEW%%", "%%VERSION%%"):
+        require(template.count(marker) == 1, f"missing or duplicate {marker} marker")
+    template = template.replace("%%PREVIEW%%", "true" if preview else "false")
+    template = template.replace("%%VERSION%%", VERSION)
     # Never let contributed exercise text terminate the JSON script element.
     encoded = (json.dumps(deck, ensure_ascii=False, separators=(",", ":"))
                .replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026"))
@@ -246,6 +257,10 @@ def main(argv=None):
             c.add_argument("--force", action="store_true", help="replace an existing HTML output")
         if name == "worksheet":
             c.add_argument("--key", action="store_true", help="include solutions instead of blanks")
+    draft = commands.add_parser("preview", help="validate and preview a draft without modifying the deck")
+    draft.add_argument("file", help="path to one exercise JSON file")
+    draft.add_argument("-o", "--output", default="draft-preview.html")
+    draft.add_argument("--force", action="store_true", help="replace an existing preview HTML file")
     src = commands.add_parser("source", help="print a complete C file; never compiles it")
     src.add_argument("id")
     sched = commands.add_parser("schedule", help="map logical iterations for schedule(static, chunk)")
@@ -254,6 +269,9 @@ def main(argv=None):
     sched.add_argument("-c", "--chunk", type=int, default=2)
     args = p.parse_args(argv)
     try:
+        if args.command == "preview":
+            output_file(args.output, render_site([load_card(args.file)], preview=True), args.force)
+            return 0
         if args.command == "schedule":
             own = owners(args.iterations, args.threads, args.chunk)
             print("Iteration:", " ".join(f"{i:2}" for i in range(len(own))))

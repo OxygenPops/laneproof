@@ -1,9 +1,10 @@
 """Optional browser test. Requires Playwright and a local Chromium executable."""
 from pathlib import Path
 import argparse
-import json
 import shutil
 import sys
+import tempfile
+from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,6 +97,103 @@ def check(browser, width, height, photos):
     print(f"PASS: {width}x{height}, {len(cards)} exercises and {len(actual)} scheduler cases, offline")
 
 
+def check_routes(browser):
+    # Fulfil a hosted-style route locally. No request leaves the machine.
+    host = "https://laneproof.example.test/"
+    page = browser.new_page(viewport={"width": 320, "height": 780})
+    page.set_default_timeout(3000)
+    errors, requests = [], []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on("request", lambda req: requests.append(req.url))
+    page.route(host, lambda route: route.fulfill(path=str(ROOT / "index.html"), content_type="text/html"))
+    cards = lp.load_deck()
+    omp = [d for d in cards if d["topic"] == "OpenMP"]
+    c = [d for d in cards if d["topic"] == "C"]
+
+    page.goto(host + "#openmp")
+    assert page.locator("#title").inner_text() == omp[0]["title"]
+    assert page.locator('[data-path="openmp"]').get_attribute("aria-pressed") == "true"
+    assert page.locator("#chooser option").count() == len(omp)
+    assert page.locator("#attempts").inner_text() == f"0 of {len(omp)} answered"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator(".answer").nth(omp[0]["answer"]-1).click()
+    assert page.locator("#score").inner_text() == "1 correct"
+
+    page.locator('[data-path="c"]').click()
+    assert page.locator("#chooser option").count() == len(c)
+    assert page.locator("#title").inner_text() == c[0]["title"]
+    page.locator(".answer").nth(c[0]["answer"]-1).click()
+    assert page.locator("#score").inner_text() == "1 correct"
+
+    lesson = omp[-1]
+    page.evaluate("(slug) => {location.hash = 'exercise=' + slug}", lesson["id"])
+    page.locator(f'#chooser option[value="{cards.index(lesson)}"]').wait_for(state="attached")
+    assert page.locator("#title").inner_text() == lesson["title"]
+    assert page.locator("#score").inner_text() == "1 correct"
+    assert page.locator("#permalink").get_attribute("href") == f"#set=openmp&exercise={lesson['id']}"
+    issue = urlparse(page.locator("#report-exercise").get_attribute("href"))
+    assert (issue.netloc, issue.path) == ("github.com", "/OxygenPops/laneproof/issues/new")
+    assert parse_qs(issue.query)["title"] == ["[Exercise] " + lesson["id"]]
+    assert lesson["id"] in parse_qs(issue.query)["body"][0]
+    assert f"v{lp.VERSION}" in parse_qs(issue.query)["body"][0]
+
+    page.locator("#next").click()
+    assert page.locator("#report").inner_text() == f"1 of {len(omp)} correct"
+    assert page.locator("#review li").count() == len(omp)-1
+    page.locator("#retry").click()
+    assert page.locator("#title").inner_text() == omp[1]["title"]
+
+    page.locator('[data-path="c"]').click()
+    assert page.locator("#score").inner_text() == "1 correct"
+    page.evaluate("() => {location.hash = 'schedule'}")
+    assert page.locator("#bench-title").inner_text() == "Who gets each iteration?"
+    page.locator("#bench-title").wait_for(state="visible")
+    page.reload()
+    assert page.locator("#bench").is_visible()
+    page.locator("#practice-tab").click()
+    assert page.locator("#score").inner_text() == "1 correct"
+    assert page.locator("#chooser option").count() == len(c)
+
+    # Simulate the v0.1 storage format (no practice set) and reload without a fragment.
+    page.evaluate("() => {localStorage.setItem(key, JSON.stringify({answers:selected,index:0}));}")
+    page.goto("about:blank")
+    page.goto(host)
+    assert page.locator("#chooser option").count() == len(cards)
+    assert page.locator("#score").inner_text() == "2 correct"
+
+    # A stale link must still land in a playable state.
+    page.goto(host + "#set=retired&exercise=gone")
+    assert page.locator("#question").is_visible()
+    assert not errors, errors
+    assert all(url == host for url in requests), requests
+    page.close()
+    print("PASS: 320px topic routes, scoped retries, old progress, stable links and opt-in issue form")
+
+
+def check_preview(browser):
+    card = lp.load_deck()[0]
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "draft.html"
+        path.write_text(lp.render_site([card], preview=True), encoding="utf8")
+        page = browser.new_page()
+        page.set_default_timeout(3000)
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.goto(path.as_uri() + "#schedule")
+        assert page.locator("#draft-note").is_visible()
+        assert page.locator("#title").inner_text() == card["title"]
+        assert page.locator("#chooser option").count() == 1
+        assert not page.locator("#report-exercise").is_visible()
+        assert not page.locator("#contribute").is_visible()
+        page.locator(".answer").nth(card["answer"]-1).click()
+        assert page.locator("#score").inner_text() == "1 correct"
+        page.reload()
+        assert page.locator("#score").inner_text() == "0 correct"
+        assert not errors, errors
+        page.close()
+    print("PASS: isolated offline draft preview, no reporting link or persistent answers")
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--screenshots", type=Path, help="existing folder for optional screenshots")
@@ -105,4 +203,6 @@ if __name__ == "__main__":
         browser = pw.chromium.launch(headless=True, executable_path=options.chromium)
         for viewport in [(390, 844), (1280, 900)]:
             check(browser, *viewport, options.screenshots)
+        check_routes(browser)
+        check_preview(browser)
         browser.close()
