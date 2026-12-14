@@ -170,6 +170,82 @@ def check_routes(browser):
     print("PASS: 320px topic routes, scoped retries, old progress, stable links and opt-in issue form")
 
 
+def check_schedule_links(browser):
+    host = "https://laneproof.example.test/"
+    page = browser.new_page(viewport={"width": 320, "height": 780})
+    errors, requests = [], []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("request", lambda req: requests.append(req.url))
+    page.set_default_timeout(4500)
+    def serve(route):
+        route.fulfill(path=str(ROOT / "index.html"), content_type="text/html")
+    page.route(host + "**", serve)
+    page.add_init_script("""
+      Object.defineProperty(navigator, "clipboard", {value:{
+        async writeText(value) {
+          if (window.refuseCopy) throw new Error("clipboard permission denied");
+          window.copiedSchedule = value;
+        }
+      }});
+    """)
+    page.goto(host + "?layout-test=1#openmp")
+    first = next(d for d in lp.load_deck() if d["id"] == "chunk-owners")
+    page.locator(".answer").nth(first["answer"]-1).click()
+    page.locator("#open-bench").click()
+    assert page.url.endswith("#schedule=8,3,2,6")
+    assert page.locator("#tiles button").nth(6).get_attribute("aria-pressed") == "true"
+
+    for control, value in [("iters","17"), ("team","4"), ("chunk","3")]:
+        page.locator("#"+control).fill(value)
+    page.locator("#tiles button").nth(15).click()
+    shared = host + "#schedule=17,4,3,15"
+    assert page.url.endswith("#schedule=17,4,3,15")
+    assert page.locator("#formula").inner_text().endswith("= 1")
+    page.locator("#share-schedule summary").click()
+    assert page.locator("#schedule-url").input_value() == shared
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#copy-schedule").click()
+    assert page.evaluate("window.copiedSchedule") == shared
+    assert page.locator("#copy-status").inner_text() == "Schedule link copied."
+
+    page.evaluate("window.refuseCopy = true")
+    page.locator("#copy-schedule").click()
+    assert page.evaluate("document.activeElement.id") == "schedule-url"
+    assert page.evaluate("document.activeElement.selectionEnd") == len(shared)
+    assert "link is selected" in page.locator("#copy-status").inner_text()
+    page.reload()
+    assert page.locator("#team").input_value() == "4"
+    assert page.locator("#tiles button").nth(15).get_attribute("aria-pressed") == "true"
+    assert page.locator("#formula").inner_text().endswith("= 1")
+    page.locator("#practice-tab").click()
+    assert page.locator("#score").inner_text() == "1 correct"
+
+    clean = browser.new_page(viewport={"width": 1280, "height": 900})
+    clean.route(host + "**", serve)
+    clean.goto(shared)
+    assert clean.locator("#bench").is_visible()
+    assert [clean.locator("#"+i).input_value() for i in ("iters","team","chunk")] == ["17","4","3"]
+    assert clean.locator("#tiles button").nth(15).get_attribute("aria-pressed") == "true"
+    clean.locator("#iters").fill("5")
+    assert clean.url.endswith("#schedule=5,4,3,4")  # Clamp selection when shrinking the map.
+    clean.locator("#default-map").click()
+    assert clean.url.endswith("#schedule")
+    assert clean.locator("#tiles button").first.get_attribute("aria-pressed") == "true"
+    clean.goto(host + "#schedule=8,3,2,8")
+    clean.locator("#schedule-notice").wait_for(state="visible")
+    assert "default map" in clean.locator("#schedule-notice").inner_text()
+    assert clean.locator("#iters").input_value() == "12"
+    clean.goto(host + "#schedule=24,6,8,23")
+    assert clean.locator("#tiles button").count() == 24
+    assert clean.locator("#tiles button").nth(23).get_attribute("aria-pressed") == "true"
+    assert not clean.locator("#schedule-notice").is_visible()
+    assert not errors, errors
+    assert all(url.startswith(host) for url in requests), requests
+    clean.close()
+    page.close()
+    print("PASS: shareable schedule presets, bookmark/reload, clipping, legacy/default/error routes, and clipboard fallback")
+
+
 def check_preview(browser):
     card = lp.load_deck()[0]
     with tempfile.TemporaryDirectory() as tmp:
@@ -269,6 +345,7 @@ if __name__ == "__main__":
         for viewport in [(390, 844), (1280, 900)]:
             check(browser, *viewport, options.screenshots)
         check_routes(browser)
+        check_schedule_links(browser)
         check_preview(browser)
         check_author(browser, options.screenshots)
         browser.close()

@@ -15,7 +15,7 @@ Iteration   0  1  2  3  4  5  6  7
 Thread      0  0  1  1  2  2  0  0
 ```
 
-The fourth chunk wraps to thread 0. Try changing the chunk to 1 in **Schedule lab**, then select an iteration to see the arithmetic. Assignment is not finish order. This tool models an explicit static chunk size; it does not infer a schedule for an unspecified chunk, a dynamic schedule, or a smaller-than-requested team.
+The fourth chunk wraps to thread 0. [Open the exact 8-iteration example](https://oxygenpops.github.io/laneproof/#schedule=8,3,2,6), then try changing the chunk to 1. Use **Share this schedule** to copy a link that preserves the settings and selected iteration. Assignment is not finish order. This tool models an explicit static chunk size; it does not infer a schedule for an unspecified chunk, a dynamic schedule, or a smaller-than-requested team.
 
 ## What you can do
 
