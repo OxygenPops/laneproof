@@ -1,7 +1,9 @@
 """Optional browser test. Requires Playwright and a local Chromium executable."""
 from pathlib import Path
 import argparse
+import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from urllib.parse import parse_qs, urlparse
@@ -19,6 +21,7 @@ def check(browser, width, height, photos):
     page.on("request", lambda req: requests.append(req.url))
     page.set_default_timeout(3000)
     page.goto((ROOT / "index.html").as_uri())
+    assert not page.locator("#teach-link").is_visible()  # A single-file build need not have teach.html.
     cards = lp.load_deck()
 
     def shot(label):
@@ -111,6 +114,8 @@ def check_routes(browser):
     c = [d for d in cards if d["topic"] == "C"]
 
     page.goto(host + "#openmp")
+    assert page.locator("#teach-link").get_attribute("href") == "teach.html"
+    assert page.get_by_role("link", name="12-minute lesson").is_visible()
     assert page.locator("#title").inner_text() == omp[0]["title"]
     assert page.locator('[data-path="openmp"]').get_attribute("aria-pressed") == "true"
     assert page.locator("#chooser option").count() == len(omp)
@@ -408,6 +413,82 @@ def check_preview(browser):
     print("PASS: isolated offline draft preview, no reporting link or persistent answers")
 
 
+def check_teach(browser, photos):
+    host = "https://oxygenpops.github.io/laneproof/"
+    handout = host + "teach.html"
+    page = browser.new_page(viewport={"width": 320, "height": 820})
+    page.set_default_timeout(4500)
+    errors, requests = [], []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("request", lambda r: requests.append(r.url))
+    page.route(handout, lambda r: r.fulfill(path=str(ROOT / "teach.html"), content_type="text/html"))
+    page.route(host, lambda r: r.fulfill(path=str(ROOT / "index.html"), content_type="text/html"))
+    page.goto(handout)
+    assert page.get_by_role("heading", level=1).inner_text() == "From pointers to OpenMP chunks"
+    assert not page.locator("#answer-offset-window").is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.get_by_role("columnheader", name="Iteration", exact=True).evaluate("""cell => {
+        const text = document.createRange();
+        text.selectNodeContents(cell);
+        return text.getBoundingClientRect().right < cell.getBoundingClientRect().right;
+    }""")
+    if photos:
+        page.screenshot(path=str(photos / "teach-320.png"), full_page=True)
+    summary = page.locator("#instructor-notes summary")
+    summary.focus()
+    summary.press("Enter")
+    assert page.locator("#answer-offset-window").inner_text() == "9 7"
+    assert page.locator("#answer-chunk-owners").is_visible()
+    assert page.locator("#answer-chunk-one").is_visible()
+    page.set_viewport_size({"width": 1280, "height": 900})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.emulate_media(media="print")
+    assert not page.locator("#instructor-notes").is_visible()
+    assert not page.get_by_role("heading", name="Tell us what was confusing").is_visible()
+    assert page.locator("#code-offset-window").is_visible()
+    assert page.locator("#code-chunk-owners").is_visible()
+    assert page.get_by_role("heading", name="What if the chunk size is 1?").is_visible()
+    renderer = shutil.which("pdftotext")
+    for paper in ("Letter", "A4"):
+        pdf = page.pdf(format=paper)
+        assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 1, paper
+        if renderer:
+            txt = subprocess.check_output([renderer, "-", "-"], input=pdf).decode()
+            assert "A shifted window" in txt and "Who gets the tail?" in txt
+            assert "Instructor notes" not in txt and "The output is" not in txt
+            assert "GitHub" not in txt and "What if the chunk size is 1?" in txt
+    page.emulate_media(media="screen")
+    draft = urlparse(page.get_by_role("link", name="Open a feedback draft on GitHub").get_attribute("href"))
+    assert (draft.netloc, draft.path) == ("github.com", "/OxygenPops/laneproof/issues/new")
+    params = parse_qs(draft.query)
+    assert params["title"] == ["[Mini-lesson] Worksheet feedback"]
+    assert "What was unclear?" in params["body"][0]
+    for label, slug, title in (
+        ("Check your prediction and trace the C exercise", "offset-window", "A shifted window"),
+        ("Check the OpenMP exercise", "chunk-owners", "Who gets the tail?"),
+    ):
+        page.get_by_role("link", name=label).click()
+        page.get_by_role("heading", name=title, exact=True).wait_for(state="visible")
+        assert parse_qs(urlparse(page.url).fragment).get("exercise") == [slug], page.url
+        page.go_back()
+        assert page.url == handout
+    page.get_by_role("link", name="try the one-iteration challenge without seeing the map first").click()
+    assert_prediction_blind(page, 8, 3, 2, 2)
+    page.go_back()
+    page.get_by_role("link", name="Test your revised guess for iteration 2").click()
+    assert_prediction_blind(page, 8, 3, 1, 2)
+    page.go_back()
+    page.get_by_role("link", name="open the finished map").click()
+    assert page.locator("#formula").inner_text().endswith("= 2")
+    assert all(url in (host, handout) for url in requests), requests
+    page.goto((ROOT / "teach.html").as_uri())
+    assert page.get_by_role("heading", name="Who gets the tail?").is_visible()
+    assert requests[-1] == (ROOT / "teach.html").as_uri()
+    assert not errors, errors
+    page.close()
+    print("PASS: mini-lesson, keyboard-accessible notes, one-page answer-free Letter/A4 prints, and all five lab links")
+
+
 def check_author(browser, photos):
     with tempfile.TemporaryDirectory() as tmp:
         page = browser.new_page(accept_downloads=True, viewport={"width": 320, "height": 820})
@@ -486,5 +567,6 @@ if __name__ == "__main__":
         check_schedule_links(browser)
         check_prediction(browser, options.screenshots)
         check_preview(browser)
+        check_teach(browser, options.screenshots)
         check_author(browser, options.screenshots)
         browser.close()

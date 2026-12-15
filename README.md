@@ -23,7 +23,7 @@ The fourth chunk wraps to thread 0. [Open the exact 8-iteration example](https:/
 
 - **Practice.** Fourteen original exercises cover pointer arithmetic, array traversal, integer division, guarding a read, multidimensional arrays and eight parallel examples. See where a wrong prediction came from, step through the highlighted lines, reveal a variation, and retry missed items.
 - **Run an experiment.** Compare all 1,152 scheduler settings against an OpenMP runtime, or inspect the C file behind one prediction. Twelve examples have exact output checks. The data race and atomic ordering question are reasoning-only: an observed output would not establish the guarantee.
-- **Teach a section.** Generate a printable worksheet and matching answer key, or an offline interactive mini-deck for a workshop. The practice HTML intentionally includes solutions; it is not a secure exam format.
+- **Teach a section.** Start with the [12-minute C and OpenMP mini-lesson](https://oxygenpops.github.io/laneproof/teach.html), with a printable learner handout and instructor notes. Or generate a custom worksheet, answer key, or offline mini-deck. The practice HTML intentionally includes solutions; it is not a secure exam format.
 
 ## Terminal quick start
 
@@ -40,6 +40,8 @@ python3 laneproof.py source chunk-owners
 In a quiz, type the **number** of your answer. Use `h` for a hint or `q` to stop. The CLI displays C as text; it does not execute exercises. The `source` command prints a complete C translation unit, even for reasoning-only questions. Do not compile a data-race example as an answer test.
 
 ## Instructor workflow
+
+For a no-install first lesson, open the [mini-lesson](https://oxygenpops.github.io/laneproof/teach.html). Print from the browser for a learner handout; expand **Instructor notes and answer key** on screen. The handout itself works without internet or a compiler.
 
 Keep the seed, topic, count, Python version and deck revision the same for both printouts. Open the files in a browser to print or save as PDF.
 

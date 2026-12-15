@@ -16,4 +16,6 @@ Install Playwright for Python and a compatible Chromium in your own development 
 
 The browser suite also opens a shared prediction link and checks the DOM and Chromium accessibility tree for an unrevealed result. It tests keyboard and simulated touch input, incorrect and correct answers, the chunk-size-1 comparison, no saved guesses, refresh, malformed links and offline access.
 
+The mini-lesson test opens the handout at phone width, toggles the answer key by keyboard, follows its exercise and scheduler links with local HTML, and generates one-page Letter and A4 learner PDFs with the notes excluded. If available, Poppler's optional `pdftotext` checks the printed contents as well. The standard library suite checks the worksheet's two code fragments and answers against the exercise deck.
+
 No live GitHub workflow, physical phone, Safari or screen reader is required by the local suite. A Chromium mobile viewport and its accessibility tree do not establish device or assistive-technology compatibility. The workflow uses pull-request events with read-only repository contents, no persisted checkout credentials, and no native compilation. Review workflow changes carefully before authorizing additional steps.

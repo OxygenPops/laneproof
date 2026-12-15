@@ -137,7 +137,7 @@ button:hover:not(:disabled),select:hover{border-color:var(--teal)}button:disable
 </section>
 </main>
 <footer class="foot spread"><details><summary>How this lab works</summary><p>Predict the outcome, check your reasoning, then change a line. Traces explain selected states and are not a recording of a live program. Code is shown as text; this file never compiles it. Team sizes are assumed as requested.</p><p id="storage-note"></p></details>
-<div class="row"><a id="author-link" href="author.html">Draft an exercise</a><a id="contribute" href="https://github.com/OxygenPops/laneproof/contribute" target="_blank" rel="noopener noreferrer">Ways to contribute ↗</a><button id="reset" class="quiet">Reset progress</button><span class="version" id="version">v%%VERSION%%</span></div></footer>
+<div class="row"><a id="teach-link" href="teach.html" hidden>12-minute lesson</a><a id="author-link" href="author.html">Draft an exercise</a><a id="contribute" href="https://github.com/OxygenPops/laneproof/contribute" target="_blank" rel="noopener noreferrer">Ways to contribute ↗</a><button id="reset" class="quiet">Reset progress</button><span class="version" id="version">v%%VERSION%%</span></div></footer>
 </div>
 <script type="application/json" id="deck">%%EXERCISE_DATA%%</script>
 <script>
@@ -151,6 +151,7 @@ const pathButtons = Array.from(el("path-bar").querySelectorAll("[data-path]"));
 const http = location.protocol === "https:" || location.protocol === "http:";
 el("share-schedule").hidden = !http || preview;
 el("try-prediction").hidden = preview;
+el("teach-link").hidden = !http || preview;
 el("path-bar").hidden = paths.length < 3;
 el("draft-note").hidden = !preview;
 el("contribute").hidden = el("author-link").hidden = preview;

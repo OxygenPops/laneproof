@@ -1,5 +1,6 @@
 """No network, browser, compiler or third-party packages required."""
 import copy
+from html import unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -105,6 +106,24 @@ class Content(unittest.TestCase):
                          lp.worksheet(self.cards, True)]:
             self.assertTrue(document.startswith("<!doctype html>"))
             self.assertIn("<!--\n" + notice + "\n-->", document)
+
+    def test_teaching_codes_and_answers_match_the_deck(self):
+        doc = (ROOT / "teach.html").read_text(encoding="utf8")
+        notice = (ROOT / "LICENSE").read_text(encoding="utf8").strip()
+        self.assertIn("<!--\n" + notice + "\n-->", doc)
+
+        def code(id_):
+            match = re.search(r'<code id="' + id_ + r'">(.*?)</code>', doc, re.S)
+            self.assertIsNotNone(match, id_)
+            return unescape(match[1])
+
+        for id_ in ("offset-window", "chunk-owners"):
+            with self.subTest(id=id_):
+                card = next(d for d in self.cards if d["id"] == id_)
+                self.assertEqual(code("code-" + id_), card["code"])
+                self.assertEqual(code("answer-" + id_), card["stdout"])
+                self.assertIn(f'href="https://oxygenpops.github.io/laneproof/#exercise={id_}"', doc)
+        self.assertEqual(code("answer-chunk-one"), " ".join(str(lp.owners(8, 3, 1)[i]) for i in (2, 6, 7)))
 
     def test_contributor_text_is_not_html(self):
         d = copy.deepcopy(self.cards[0])

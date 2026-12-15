@@ -1,0 +1,156 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Laneproof contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Laneproof mini-lesson · From pointers to OpenMP chunks</title>
+<style>
+:root{--ink:#173c3a;--muted:#4d6866;--accent:#096756;--pale:#f8f8f2;--line:#d5dfd8;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:810px;margin:auto;padding:28px 24px 42px}
+h1,h2,h3,p{margin:0}
+h1{max-width:16ch;font-size:clamp(33px,6vw,58px);letter-spacing:-.05em;line-height:1.04;margin:10px 0 16px}
+h2{font-size:clamp(20px,4vw,25px);line-height:1.2;margin-bottom:9px}
+h3{font-size:16px;margin-top:15px}
+p+p{margin-top:9px}
+a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}
+a:focus-visible,summary:focus-visible{outline:3px solid #a66000;outline-offset:4px}
+.eyebrow,.time{color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+.lede{max-width:65ch}
+.muted,.practice-links,.help{color:var(--muted);font-size:14px}
+.help{margin-top:11px}
+.exercise,details,footer{margin-top:20px;padding:20px;border:1px solid var(--line);border-radius:15px;background:white;min-width:0}
+.time{margin-bottom:5px}
+code,pre{font-family:var(--mono)}
+pre{padding:13px 14px;border-radius:9px;background:#eaf3ee;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+ol{margin:8px 0;padding-left:1.5em}
+li+li{margin-top:5px}
+.blank{display:inline-block;height:1em;min-width:5ch;border-bottom:1px solid currentColor;vertical-align:baseline}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:7px 0 12px;font:14px/1.2 var(--mono)}
+caption{text-align:left;color:var(--muted);font:13px/1.5 system-ui,sans-serif;margin-bottom:4px}
+th,td{border:1px solid var(--line);padding:5px 1px;text-align:center;height:29px}
+th:first-child{width:10.5ch;text-align:left;padding-left:5px}
+.practice-links{margin-top:12px}
+summary{cursor:pointer;font-weight:750;padding:4px 0}
+.answer{margin-top:5px}
+footer p{margin-top:5px}
+@media(max-width:400px){main{padding:20px 12px 28px}.exercise,details,footer{padding:13px}pre{font-size:12px;padding:10px}table{font-size:12px}}
+@page{margin:14mm 15mm}
+@media print{
+  body{background:white;color:#111;font:11pt/1.35 system-ui,sans-serif}
+  main{max-width:none;padding:0}
+  .screen-only{display:none!important}
+  h1{max-width:none;font-size:27pt;letter-spacing:-.035em;margin:5pt 0 8pt}
+  h2{font-size:15pt;margin-bottom:4pt}
+  .time,.eyebrow{color:#222}
+  .exercise{background:none;border:0;border-top:1pt solid #999;padding:8pt 0 0;margin:11pt 0 0;break-inside:avoid}
+  pre{background:none;border:.5pt solid #aaa;font-size:9.5pt;line-height:1.3;margin:5pt 0;padding:6pt}
+  ol{margin:5pt 0}li+li{margin-top:2pt}
+  table{margin:4pt 0 7pt}
+  th,td{border-color:#888;height:18pt}
+  .print-line{display:block;height:13pt;border-bottom:.5pt solid #777}
+}
+@media screen{.print-line{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="eyebrow">Laneproof · 12-minute mini-lesson</p>
+  <h1>From pointers to OpenMP chunks</h1>
+  <p class="lede">Predict two outputs without running the code. First track which array slot a pointer reaches; then track which thread gets each loop iteration.</p>
+  <p class="help screen-only">Work on paper or in scratch notes. Use your browser’s <strong>Print</strong> command for a learner handout; the <a href="#instructor-notes">instructor notes</a> and links won’t print.</p>
+</header>
+
+<section class="exercise" aria-labelledby="pointer-title">
+  <p class="time">0–5 min · C</p>
+  <h2 id="pointer-title">1. A shifted window</h2>
+  <p>Read the fragment as part of <code>main</code> with <code>stdio.h</code>. Array indices start at zero.</p>
+  <pre><code id="code-offset-window">int a[] = {4, 7, 2, 9};
+int *p = a + 1;
+p[1] += *p;
+printf("%d %d\n", a[2], *p);</code></pre>
+  <ol>
+    <li>Which slot does <code>p</code> point at? <code>a[<span class="blank" aria-label="blank"></span>]</code> Which slot does <code>p[1]</code> name? <code>a[<span class="blank" aria-label="blank"></span>]</code></li>
+    <li>What two integers does <code>printf</code> print? <span class="blank" aria-label="blank"></span> <span class="blank" aria-label="blank"></span></li>
+    <li>Rewrite the update using only <code>a</code>. <span class="print-line" aria-hidden="true"></span></li>
+  </ol>
+  <p class="practice-links screen-only"><a href="https://oxygenpops.github.io/laneproof/#exercise=offset-window">Check your prediction and trace the C exercise</a>.</p>
+</section>
+
+<section class="exercise" aria-labelledby="chunk-title">
+  <p class="time">5–9 min · OpenMP</p>
+  <h2 id="chunk-title">2. Who gets the tail?</h2>
+  <p>Assume OpenMP is enabled and the requested team of 3 is available. Thread IDs start at zero.</p>
+  <pre><code id="code-chunk-owners">int owner[8];
+#pragma omp parallel for num_threads(3) schedule(static, 2)
+for (int i = 0; i &lt; 8; ++i)
+    owner[i] = omp_get_thread_num();
+printf("%d %d %d\n", owner[2], owner[6], owner[7]);</code></pre>
+  <table>
+    <caption>Fill in one thread ID per iteration.</caption>
+    <thead><tr><th scope="col">Iteration</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th></tr></thead>
+    <tbody><tr><th scope="row">Thread ID</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody>
+  </table>
+  <p>What three integers does <code>printf</code> print? <span class="blank" aria-label="blank"></span> <span class="blank" aria-label="blank"></span> <span class="blank" aria-label="blank"></span></p>
+  <p class="practice-links screen-only"><a href="https://oxygenpops.github.io/laneproof/#exercise=chunk-owners">Check the OpenMP exercise</a>, or <a href="https://oxygenpops.github.io/laneproof/#predict=8,3,2,2">try the one-iteration challenge without seeing the map first</a>.</p>
+</section>
+
+<section class="exercise" aria-labelledby="change-title">
+  <p class="time">9–12 min · Change one thing</p>
+  <h2 id="change-title">What if the chunk size is 1?</h2>
+  <p>Keep everything else the same. Predict the new printed triple, and explain whether the owner IDs tell you which thread finished first.</p>
+  <span class="print-line" aria-hidden="true"></span>
+  <span class="print-line" aria-hidden="true"></span>
+  <p class="practice-links screen-only"><a href="https://oxygenpops.github.io/laneproof/#predict=8,3,1,2">Test your revised guess for iteration 2</a> or <a href="https://oxygenpops.github.io/laneproof/#schedule=8,3,1,2">open the finished map</a> after you’ve answered.</p>
+</section>
+
+<details class="screen-only" id="instructor-notes">
+  <summary>Instructor notes and answer key</summary>
+  <p>Give learners a printed sheet or the link and ask them to leave this panel closed. Allow a minute to predict independently before each pair discussion. No compiler or installation is needed.</p>
+  <h3>0–5 min · Offsets are relative to the pointer</h3>
+  <p class="answer"><code>p</code> points at <code>a[1]</code>. Since <code>p[1]</code> means <code>*(p + 1)</code>, the update is <code>a[2] += a[1]</code>. The array becomes <code>[4, 7, 9, 9]</code>; <code>p</code> hasn’t moved. The output is <code id="answer-offset-window">9 7</code>.</p>
+  <p>If someone writes <code>2 7</code>, have them mark what the left-hand side writes to. If they write <code>7 9</code>, have them underline the two arguments in print order.</p>
+  <h3>5–9 min · Give out pairs, not individual iterations</h3>
+  <p class="answer">Draw boxes around <code>[0,1] [2,3] [4,5] [6,7]</code>. Assign the four boxes to threads <code>0, 1, 2, 0</code>, in that order. The owner row is <code>0 0 1 1 2 2 0 0</code>; reading positions 2, 6 and 7 prints <code id="answer-chunk-owners">1 0 0</code>.</p>
+  <p>If someone starts <code>0 1 2</code> in adjacent columns, ask which unit goes to a thread: an iteration or a chunk? If someone leaves the last pair with thread 2, ask where the round-robin starts again.</p>
+  <h3>9–12 min · Compare and ask for evidence</h3>
+  <p class="answer">With chunk size 1, the owner row is <code>0 1 2 0 1 2 0 1</code> and the output is <code id="answer-chunk-one">2 0 1</code>. The threads can finish in different orders in either case. Each iteration writes its own <code>owner[i]</code>, and the parallel region is finished before <code>printf</code> reads those slots.</p>
+  <p>Exit question: “What can we predict without knowing the timing?” Listen for <em>which thread is assigned an iteration</em>, not when its work completes.</p>
+</details>
+
+<footer class="screen-only" aria-labelledby="feedback-heading">
+  <h2 id="feedback-heading">Tell us what was confusing</h2>
+  <p>What line or question tripped you up? If you taught it, did it fit in 12 minutes? <a href="https://github.com/OxygenPops/laneproof/issues/new?title=%5BMini-lesson%5D%20Worksheet%20feedback&amp;body=**Role%3A**%20Learner%20or%20facilitator%20(optional)%0A%0A**Step%20or%20line%3A**%0A%0A**What%20was%20unclear%3F**%0A%0A**How%20long%20did%20the%20lesson%20take%3F**%20(optional)">Open a feedback draft on GitHub</a>.</p>
+  <p class="muted">Nothing is sent automatically. GitHub issues are public; leave out names, grades, and other learner details.</p>
+  <p class="muted"><a href="https://oxygenpops.github.io/laneproof/">Back to the lab</a> · <a href="https://github.com/OxygenPops/laneproof/blob/main/LICENSE">MIT license</a></p>
+</footer>
+</main>
+</body>
+</html>
