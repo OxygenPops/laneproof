@@ -27,6 +27,7 @@ button:hover:not(:disabled),select:hover{border-color:var(--teal)}button:disable
 #trace-text{margin-top:14px}.stretch{margin-top:16px;border-top:1px solid var(--line);padding-top:15px}.stretch p{margin-top:6px}.deck-end{margin:30px 0;padding:30px}.deck-end h1{margin:10px 0 12px}.deck-end ul{list-style:none;padding:0;display:grid;gap:8px}.deck-end li button{text-align:left;width:100%}
 .foot{padding:21px 0 32px;margin-top:26px;border-top:1px solid var(--line);font-size:13px;color:var(--slate)}.foot details{max-width:100%}summary{cursor:pointer;font-weight:650}.foot p{margin-top:10px;max-width:52em}.foot .quiet{font-size:13px}.bench{margin-top:36px}.bench .lead{margin-bottom:24px}.bench .lead p{max-width:650px}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-bottom:20px}.controls label{font-weight:650;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.controls output{font:700 17px var(--mono);color:var(--teal)}.controls input{accent-color:var(--teal);width:100%;margin:0;height:30px;display:block}.bench-grid{display:grid;grid-template-columns:1.45fr 1fr;gap:22px}.bench-grid>*{min-width:0}
 #tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:18px 0 16px}.tile{font:700 16px/1.3 var(--mono);padding:10px 4px;border-radius:10px;color:#153e3d;background:var(--tint);border-color:transparent}.tile[aria-pressed=true]{outline:2px solid var(--deep);outline-offset:2px}.tile small{display:block;font-size:12px;font-weight:500;color:inherit;margin-top:3px}.lane{display:flex;gap:10px;align-items:center;margin-top:12px}.lane b{flex:none;background:var(--tint);font:700 13px var(--mono);padding:8px 11px;border-radius:8px}.lane code{font-size:14px;overflow-wrap:anywhere}.bench .box h2{font-size:19px}#share-schedule{margin-top:18px}.share-fields{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}.share-fields label{grid-column:1/-1;font-size:13px;font-weight:650}.share-fields input{color:var(--ink);background:var(--pale);padding:10px 11px;border:1px solid var(--line);border-radius:8px;min-width:0;width:100%;height:44px;font:13px var(--mono)}.share-fields button{font-size:13px;white-space:nowrap}#copy-status:empty{display:none}.bench #formula{margin:12px 0;font-size:14px;overflow-wrap:anywhere}.bench .code-box{margin-top:18px}.bench .code-box pre{padding:20px;font:14px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.guide-link{font-size:14px}.mini{font-size:13px;font-weight:600}.t0{--tint:#bdebd0}.t1{--tint:#f3deb0}.t2{--tint:#c3dfef}.t3{--tint:#ebd1ef}.t4{--tint:#ffd4bd}.t5{--tint:#d3dfad}
+.try-prediction{margin-bottom:18px}.prediction-box{max-width:650px;margin-bottom:18px}.thread-options{border:0;padding:0;margin:0;min-inline-size:0}.thread-options legend{font-weight:650;margin-bottom:10px}.thread-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:8px}.thread-choices label{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:650;cursor:pointer}.thread-choices label:hover{border-color:var(--teal)}.thread-choices label:has(:checked){background:var(--green);border-color:var(--teal)}.thread-choices input{margin:0;accent-color:var(--teal)}.prediction-actions{margin-top:16px}.prediction-result h2:focus,.prediction-lead h1:focus{outline:3px solid #be7400;outline-offset:3px}.prediction-notice{margin-bottom:14px}
 @media(min-width:881px){#jump-trace{display:none}}
 @media(max-width:880px){.grid,.bench-grid{grid-template-columns:minmax(0,1fr)}.grid,.bench-grid{gap:18px}.wrap{padding:0 22px}.code-line{font-size:14px}.progress{min-width:205px}.box{padding:21px}.toolbar{margin:21px 0}.head{padding:20px 0}.lead{margin-bottom:20px}.bench{margin-top:24px}}
 @media(max-width:570px){.wrap{padding:0 16px}.head{gap:12px;padding:15px 0}.brand{font-size:20px;gap:7px}.logo{width:30px;height:30px}.tabs{padding:3px}.tabs button{font-size:13px;padding:7px 11px;min-height:38px}.toolbar{gap:13px;margin:16px 0 21px}.progress{width:100%}.toolbar select{flex:1;width:100%}.code-head{padding:12px 15px}.code-head span{font-size:12px}.code-area{padding:14px 0}.code-line{font-size:13px;grid-template-columns:33px minmax(0,1fr);line-height:1.78;padding-right:12px}.line-n{font-size:11px;line-height:2.1;padding-right:10px}.box{padding:17px;border-radius:15px}.answers{margin-top:15px}.answer{font-size:14px;padding:11px}.controls{grid-template-columns:1fr;gap:10px}.controls label{margin-bottom:0}.bench-grid{gap:15px}#tiles{gap:7px}.tile{font-size:15px;padding:9px 1px}.lead{margin-bottom:17px}h2{font-size:20px}.trace .spread{gap:8px}.trace-nav button{padding:5px 9px}.switcher button{font-size:14px}.foot{margin-top:12px;padding-top:15px}.foot.spread{gap:0}.head{flex-wrap:wrap}.deck-end{padding:20px;margin-top:20px}.bench .code-box pre{font-size:13px;padding:16px}.code-box{border-radius:15px}}
@@ -85,6 +86,7 @@ button:hover:not(:disabled),select:hover{border-color:var(--teal)}button:disable
 <section id="recap" class="deck-end box" hidden><p class="kicker">Session report</p><h1 id="report" tabindex="-1"></h1><p id="review-note"></p><ul id="review"></ul><div class="row"><button id="retry" class="primary">Retry missed questions</button><button id="return">Back to practice</button></div></section>
 </section>
 <section id="bench" class="bench" hidden aria-label="Static schedule lab">
+<div id="schedule-controls">
 <div class="lead"><p class="kicker">OpenMP · static scheduling</p><h1 tabindex="-1" id="bench-title">Who gets each iteration?</h1>
 <p class="soft">Set a team size and an explicit chunk size. Select any iteration to see how its owner is calculated. This is an assignment map, not a finish order.</p></div>
 <p id="schedule-notice" class="soft" role="status" hidden>This schedule link is outside the supported ranges. The default map is shown.</p>
@@ -93,7 +95,30 @@ button:hover:not(:disabled),select:hover{border-color:var(--teal)}button:disable
 <div><label for="team">Threads <output id="team-out" for="team"></output></label><input id="team" type="range" min="1" max="6" value="3"></div>
 <div><label for="chunk">Chunk size <output id="chunk-out" for="chunk"></output></label><input id="chunk" type="range" min="1" max="8" value="2"></div>
 </div>
-<div class="bench-grid">
+<button id="try-prediction" class="try-prediction" type="button">Try this as a challenge</button>
+</div>
+<div id="prediction" hidden>
+<div class="lead prediction-lead"><p class="kicker">OpenMP · schedule challenge</p>
+<h1 id="prediction-title" tabindex="-1" aria-describedby="prediction-settings"></h1>
+<p class="soft" id="prediction-settings"></p></div>
+<p id="prediction-notice" class="soft prediction-notice" role="status" hidden>This challenge link is outside the supported ranges. Try this example instead.</p>
+<form id="prediction-form" class="box prediction-box">
+<fieldset class="thread-options">
+<legend>Choose a thread (numbering starts at 0)</legend>
+<div id="thread-choices" class="thread-choices"></div>
+</fieldset>
+<button class="primary prediction-actions" type="submit">Check prediction</button>
+</form>
+<div id="prediction-result" class="box prediction-box prediction-result" hidden>
+<h2 id="prediction-feedback" tabindex="-1" aria-describedby="prediction-reason"></h2>
+<p id="prediction-reason" class="soft"></p>
+<div class="row prediction-actions">
+<button id="predict-chunk-one" type="button">Try again with chunk size 1</button>
+<button id="explore-prediction" type="button">Explore this schedule</button>
+</div>
+</div>
+</div>
+<div id="schedule-results" class="bench-grid">
 <section class="box"><div class="spread"><h2>Iteration map</h2><button class="quiet" id="default-map">Reset inputs</button></div><div id="tiles" aria-label="Select an iteration"></div>
 <div aria-live="polite" aria-atomic="true"><div class="trace-state" id="formula"></div><p class="soft" id="owner-note"></p></div>
 </section>
@@ -103,11 +128,12 @@ button:hover:not(:disabled),select:hover{border-color:var(--teal)}button:disable
 </div>
 <details id="share-schedule" class="box" hidden>
 <summary>Share this schedule</summary>
-<p class="soft">The link includes the number of iterations, threads, chunk size and selected iteration.</p>
+<p class="soft">Both links preserve your settings and selected iteration. The challenge link asks learners to predict the owner before showing the map.</p>
 <div class="share-fields"><label for="schedule-url">Schedule link</label><input id="schedule-url" type="url" readonly spellcheck="false"><button id="copy-schedule" type="button">Copy link</button></div>
+<div class="share-fields"><label for="challenge-url">Challenge link</label><input id="challenge-url" type="url" readonly spellcheck="false"><button id="copy-challenge" type="button">Copy challenge</button></div>
 <p id="copy-status" class="soft" role="status" aria-live="polite"></p>
 </details>
-<p class="code-note">For a canonical, zero-based loop with the requested team size. Omitting the chunk size or choosing dynamic scheduling changes the rules.</p>
+<p id="schedule-footnote" class="code-note">For a canonical, zero-based loop with the requested team size. Omitting the chunk size or choosing dynamic scheduling changes the rules.</p>
 </section>
 </main>
 <footer class="foot spread"><details><summary>How this lab works</summary><p>Predict the outcome, check your reasoning, then change a line. Traces explain selected states and are not a recording of a live program. Code is shown as text; this file never compiles it. Team sizes are assumed as requested.</p><p id="storage-note"></p></details>
@@ -124,6 +150,7 @@ const paths = ["all", "c", "openmp"].filter(p => p === "all" || deck.some(d => d
 const pathButtons = Array.from(el("path-bar").querySelectorAll("[data-path]"));
 const http = location.protocol === "https:" || location.protocol === "http:";
 el("share-schedule").hidden = !http || preview;
+el("try-prediction").hidden = preview;
 el("path-bar").hidden = paths.length < 3;
 el("draft-note").hidden = !preview;
 el("contribute").hidden = el("author-link").hidden = preview;
@@ -367,60 +394,152 @@ el("solution-btn").onclick = () => fold("solution",el("solution").hidden,"Reveal
 el("prev-step").onclick = () => { if (step > 0) {step--; trace(deck[current]);} };
 el("next-step").onclick = () => { if (step + 1 < deck[current].trace.length) {step++; trace(deck[current]);} };
 const defaultSchedule = [12, 3, 2, 0];
-function scheduleFromRoute(route) {
-  if (route === "schedule") return defaultSchedule;
-  if (!route.startsWith("schedule=")) return null;
-  const value = new URLSearchParams(route).get("schedule") ?? "";
-  if (!/^\d{1,2}(,\d{1,2}){3}$/.test(value)) return [];
-  const values = value.split(",").map(Number);
+const examplePrediction = [8, 3, 2, 2];
+let prediction = null;
+function parseScenario(value) {
+  const fields = value.split(",");
+  if (fields.length !== 4 || fields.some(s => !s || s.length > 2 || /\D/.test(s))) return [];
+  const values = fields.map(Number);
   const [n,t,c,i] = values;
   return n >= 1 && n <= 24 && t >= 1 && t <= 6 && c >= 1 && c <= 8 && i >= 0 && i < n ? values : [];
 }
-function scheduleHash() {
-  const values = ["iters","team","chunk"].map(id => Number(el(id).value)).concat(focusedTile);
+function scheduleFromRoute(route) {
+  if (route === "schedule") return defaultSchedule;
+  if (!route.startsWith("schedule=")) return null;
+  return parseScenario(new URLSearchParams(route).get("schedule") ?? "");
+}
+function predictionFromRoute(route) {
+  if (route === "predict") return examplePrediction;
+  if (!route.startsWith("predict=")) return null;
+  try { return parseScenario(decodeURIComponent(route.slice("predict=".length))); }
+  catch (_) { return []; }
+}
+function scheduleValues() {
+  return ["iters","team","chunk"].map(id => Number(el(id).value)).concat(focusedTile);
+}
+function scheduleHash(values) {
   return values.every((v,i) => v === defaultSchedule[i]) ? "#schedule" : "#schedule=" + values.join(",");
 }
+const predictionHash = values => "#predict=" + values.join(",");
 function syncSchedule() {
-  const hash = scheduleHash(), out = el("schedule-url");
+  if (prediction) return;
+  const values = scheduleValues(), hash = scheduleHash(values);
   if (!preview) setHash(hash);
   if (http && !preview) {
-    const value = location.origin + location.pathname + hash;
-    if (out.value !== value) el("copy-status").textContent = "";
-    out.value = value;
+    const base = location.origin + location.pathname;
+    for (const [id, fragment] of [["schedule-url",hash],["challenge-url",predictionHash(values)]]) {
+      const out = el(id), value = base + fragment;
+      if (out.value !== value) el("copy-status").textContent = "";
+      out.value = value;
+    }
   }
 }
-el("copy-schedule").onclick = async () => {
-  const out = el("schedule-url"), status = el("copy-status"), value = out.value;
+async function copyScheduleLink(id, name) {
+  const out = el(id), status = el("copy-status"), value = out.value;
+  const stillHere = () => !el("bench").hidden && !prediction && out.value === value;
   try {
     await navigator.clipboard.writeText(value);
-    if (out.value === value) status.textContent = "Schedule link copied.";
+    if (stillHere()) status.textContent = name + " link copied.";
   } catch (_) {
+    if (!stillHere()) return;
     out.focus(); out.select();
     status.textContent = "The link is selected. Copy it with your device’s copy command.";
   }
-};
-function setMode(bench, sync = true) {
+}
+el("copy-schedule").onclick = () => copyScheduleLink("schedule-url", "Schedule");
+el("copy-challenge").onclick = () => copyScheduleLink("challenge-url", "Challenge");
+function viewMode(bench) {
   el("bench").hidden = !bench; el("practice").hidden = bench;
   el("bench-tab").setAttribute("aria-pressed",String(bench));
   el("practice-tab").setAttribute("aria-pressed",String(!bench));
   el("reset").hidden = bench;
+  window.scrollTo(0,0);
+}
+function setMode(bench, sync = true, scenario = null) {
+  const resetInputs = scenario || (prediction ? defaultSchedule : null);
+  prediction = null;
+  el("prediction").hidden = true;
+  el("schedule-controls").hidden = el("schedule-results").hidden =
+    el("default-map").hidden = el("schedule-footnote").hidden = false;
+  el("share-schedule").hidden = !http || preview;
+  viewMode(bench);
+  if (resetInputs) setInputs(...resetInputs);
   if (bench) {
-    draw();
+    if (!resetInputs) draw();
     if (sync) syncSchedule();
   } else if (sync && !preview) setHash(exerciseHash());
-  window.scrollTo(0,0);
 }
 el("practice-tab").onclick = () => setMode(false);
 el("bench-tab").onclick = () => setMode(true);
+function startPrediction(scenario, focus = true, invalid = false) {
+  prediction = scenario;
+  const [n,t,c,i] = scenario;
+  el("schedule-controls").hidden = el("schedule-results").hidden = el("share-schedule").hidden =
+    el("default-map").hidden = el("schedule-footnote").hidden = true;
+  // Never mount ownership data or retain an earlier result while a guess is pending.
+  for (const id of ["tiles","lanes","formula","owner-note","balance","sample","copy-status",
+                    "prediction-feedback","prediction-reason"]) el(id).replaceChildren();
+  el("prediction-result").hidden = true;
+  el("prediction-form").hidden = el("prediction").hidden = false;
+  el("prediction-notice").hidden = !invalid;
+  el("prediction-title").textContent = "Which thread gets iteration " + i + "?";
+  el("prediction-settings").textContent = "Iterations 0 through " + (n-1) + "; " +
+    t + (t === 1 ? " thread" : " threads") + "; static chunk size " + c + ".";
+  const choices = el("thread-choices");
+  choices.replaceChildren();
+  for (let j = 0; j < t; j++) {
+    const option = mk("input");
+    option.type = "radio"; option.name = "thread"; option.value = j; option.required = true;
+    const label = mk("label");
+    label.append(option, mk("span", "", "Thread " + j));
+    choices.append(label);
+  }
+  viewMode(true);
+  setHash(predictionHash(scenario));
+  if (focus) el("prediction-title").focus({preventScroll:true});
+}
+el("try-prediction").onclick = () => startPrediction(scheduleValues());
+const staticOwner = (i,c,t) => Math.floor(i/c) % t;
+el("prediction-form").onsubmit = event => {
+  event.preventDefault();
+  const chosen = new FormData(event.currentTarget).get("thread");
+  if (!prediction || chosen === null || event.currentTarget.hidden) return;
+  const [n,t,c,i] = prediction;
+  const k = Math.floor(i/c), owner = staticOwner(i,c,t);
+  const feedback = el("prediction-feedback");
+  feedback.textContent = (Number(chosen) === owner ? "Correct. " : "Not quite. You chose thread " + chosen + ". ") +
+    "Thread " + owner + " gets iteration " + i + ".";
+  el("prediction-reason").textContent = "Divide " + i + " by the chunk size " + c +
+    " and round down to find chunk " + k + ". The remainder of " + k + " divided by " + t +
+    " gives the thread number. This is who gets the work, not who finishes first.";
+  el("prediction-form").hidden = el("prediction-notice").hidden = true;
+  el("predict-chunk-one").hidden = c === 1;
+  setInputs(n,t,c,i);
+  el("prediction-result").hidden = el("schedule-results").hidden = el("schedule-footnote").hidden = false;
+  feedback.focus();
+};
+el("predict-chunk-one").onclick = () => {
+  const [n,t,,i] = prediction;
+  startPrediction([n,t,1,i]);
+};
+el("explore-prediction").onclick = () => {
+  el("schedule-notice").hidden = true;
+  setMode(true,true,prediction);
+  el("bench-title").focus({preventScroll:true});
+};
 function loadHash(focus) {
   if (preview) return false;
   const route = location.hash.slice(1);
   if (!route) return false;
+  const challenge = predictionFromRoute(route);
+  if (challenge !== null) {
+    startPrediction(challenge.length ? challenge : examplePrediction, focus, !challenge.length);
+    return true;
+  }
   const scenario = scheduleFromRoute(route);
   if (scenario !== null) {
-    setInputs(...(scenario.length ? scenario : defaultSchedule));
+    setMode(true,true,scenario.length ? scenario : defaultSchedule);
     el("schedule-notice").hidden = scenario.length > 0;
-    setMode(true);
     if (focus) el("bench-title").focus({preventScroll:true});
     return true;
   }
@@ -447,7 +566,7 @@ function draw() {
   focusedTile = Math.min(focusedTile,n-1);
   el("tiles").replaceChildren();
   for (let i=0; i<n; i++) {
-    const owner = Math.floor(i/c) % t;
+    const owner = staticOwner(i,c,t);
     lanes[owner].push(i);
     const b = mk("button","tile t" + owner,String(i));
     b.append(mk("small","","T" + owner));
@@ -468,7 +587,7 @@ function draw() {
   const sizes = lanes.map(x => x.length), delta = Math.max(...sizes)-Math.min(...sizes);
   el("balance").textContent = delta === 0 ? "Same iteration count on every thread." :
     "Busiest minus lightest: " + delta + (delta === 1 ? " iteration." : " iterations.");
-  const k = Math.floor(focusedTile/c), owner = k % t;
+  const k = Math.floor(focusedTile/c), owner = staticOwner(focusedTile,c,t);
   el("formula").textContent = "⌊" + focusedTile + " / " + c + "⌋ mod " + t + " = " + k + " mod " + t + " = " + owner;
   el("owner-note").textContent = "Iteration " + focusedTile + " is in chunk " + k +
     " (numbered from zero). That chunk belongs to T" + owner + ".";
@@ -486,10 +605,8 @@ el("default-map").onclick = () => {
   setInputs(...defaultSchedule); el("schedule-notice").hidden = true; syncSchedule();
 };
 el("open-bench").onclick = () => {
-  if (deck[current].id === "collapsed-grid") setInputs(6,2,2,3);
-  else setInputs(8,3,2,6);
   el("schedule-notice").hidden = true;
-  setMode(true);
+  setMode(true,true,deck[current].id === "collapsed-grid" ? [6,2,2,3] : [8,3,2,6]);
 };
 show(current,false,false);
 loadHash(false);

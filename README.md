@@ -2,11 +2,13 @@
 
 **Predict an output. Trace the state. Change one line.** An offline lab for learning C and OpenMP without an IDE, a GPU, or a working compiler.
 
-**[Launch the lab](https://oxygenpops.github.io/laneproof/)** · [Start with OpenMP](https://oxygenpops.github.io/laneproof/#openmp) · [Explore the schedule lab](https://oxygenpops.github.io/laneproof/#schedule)
+**[Launch the lab](https://oxygenpops.github.io/laneproof/)** · [Start with OpenMP](https://oxygenpops.github.io/laneproof/#openmp) · [Try a schedule challenge](https://oxygenpops.github.io/laneproof/#predict=8,3,2,2)
 
 Already comfortable with C? Choose **OpenMP** to skip the refresher. The chooser, score and retry list follow the selected topic. Link to an individual drill when sharing a lesson, for example [A head start](https://oxygenpops.github.io/laneproof/#exercise=seeded-reduction).
 
 For offline use, download **Laneproof-Offline.html** from the [latest release](https://github.com/OxygenPops/laneproof/releases/latest) and open it in a browser with JavaScript enabled. This one file contains the entire deck and schedule lab. No login, external assets, analytics or network requests are needed. Progress stays in your browser when local storage is available. GitHub links are optional.
+
+In the current web lab, choose **Copy challenge** under **Share this schedule**. The learner guesses a thread before seeing the calculation or map, then can try the same iteration with chunk size 1. The link contains the settings, not the guess. You can also start a challenge from the map in a freshly built offline copy. It is for practice, not a secure quiz.
 
 An example: with **8 iterations, 3 threads and a static chunk of 2**, which worker gets iteration 6?
 

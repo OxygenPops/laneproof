@@ -203,16 +203,24 @@ def check_schedule_links(browser):
     assert page.locator("#formula").inner_text().endswith("= 1")
     page.locator("#share-schedule summary").click()
     assert page.locator("#schedule-url").input_value() == shared
+    challenge = host + "#predict=17,4,3,15"
+    assert page.locator("#challenge-url").input_value() == challenge
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator("#copy-schedule").click()
     assert page.evaluate("window.copiedSchedule") == shared
     assert page.locator("#copy-status").inner_text() == "Schedule link copied."
+    page.locator("#copy-challenge").click()
+    assert page.evaluate("window.copiedSchedule") == challenge
+    assert page.locator("#copy-status").inner_text() == "Challenge link copied."
 
     page.evaluate("window.refuseCopy = true")
     page.locator("#copy-schedule").click()
     assert page.evaluate("document.activeElement.id") == "schedule-url"
     assert page.evaluate("document.activeElement.selectionEnd") == len(shared)
     assert "link is selected" in page.locator("#copy-status").inner_text()
+    page.locator("#copy-challenge").click()
+    assert page.evaluate("document.activeElement.id") == "challenge-url"
+    assert page.evaluate("document.activeElement.selectionEnd") == len(challenge)
     page.reload()
     assert page.locator("#team").input_value() == "4"
     assert page.locator("#tiles button").nth(15).get_attribute("aria-pressed") == "true"
@@ -246,6 +254,133 @@ def check_schedule_links(browser):
     print("PASS: shareable schedule presets, bookmark/reload, clipping, legacy/default/error routes, and clipboard fallback")
 
 
+def assert_prediction_blind(page, iterations, threads, chunk, iteration):
+    title = page.locator("#prediction-title")
+    title.wait_for(state="visible")
+    assert title.inner_text() == f"Which thread gets iteration {iteration}?"
+    thread_label = "thread" if threads == 1 else "threads"
+    assert page.locator("#prediction-settings").inner_text() == (
+        f"Iterations 0 through {iterations-1}; {threads} {thread_label}; static chunk size {chunk}."
+    )
+    assert page.get_by_role("radio").count() == threads
+    assert not page.locator("#thread-choices input:checked").count()
+    for id_ in ("schedule-controls", "schedule-results", "share-schedule", "prediction-result", "practice"):
+        assert not page.locator(f"#{id_}").is_visible(), id_
+    for id_ in ("tiles", "lanes", "formula", "owner-note", "balance", "sample",
+                "copy-status", "prediction-feedback", "prediction-reason"):
+        assert not page.locator(f"#{id_}").text_content(), id_
+    # Chromium's accessibility tree must not include hidden headings or any ownership labels.
+    cdp = page.context.new_cdp_session(page)
+    try:
+        ax = cdp.send("Accessibility.getFullAXTree")["nodes"]
+    finally:
+        cdp.detach()
+    names = [node.get("name", {}).get("value", "") for node in ax if not node["ignored"]]
+    assert title.inner_text() in names
+    assert all(f"Thread {i}" in names for i in range(threads))
+    assert not any(name.startswith(f"Iteration {iteration}, thread ") for name in names)
+    assert not {"Iteration map", "Work per thread", "Equivalent loop", "Explore this schedule"}.intersection(names)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def check_prediction(browser, photos):
+    host = "https://laneproof.example.test/"
+    challenge = host + "#predict=8,3,2,2"
+    errors, requests = [], []
+
+    def watch(page):
+        page.set_default_timeout(4500)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("request", lambda r: requests.append(r.url))
+        page.route(host, lambda route: route.fulfill(path=str(ROOT / "index.html"), content_type="text/html"))
+        return page
+
+    desktop = watch(browser.new_page(viewport={"width": 1280, "height": 900}))
+    desktop.goto(challenge)
+    assert_prediction_blind(desktop, 8, 3, 2, 2)
+    storage = desktop.evaluate("JSON.stringify(localStorage)")
+    # A blank submission must not reveal anything.
+    desktop.get_by_role("button", name="Check prediction").click()
+    assert_prediction_blind(desktop, 8, 3, 2, 2)
+    assert desktop.get_by_role("radio", name="Thread 0").evaluate("(radio) => radio === document.activeElement")
+    desktop.keyboard.press("ArrowRight")
+    assert desktop.get_by_role("radio", name="Thread 1").is_checked()
+    # Choosing a radio is not the same as checking a prediction.
+    assert not desktop.locator("#prediction-result").is_visible()
+    assert not desktop.locator("#tiles button").count()
+    desktop.keyboard.press("Tab")
+    desktop.keyboard.press("Enter")
+    assert desktop.locator("#prediction-feedback").inner_text() == "Correct. Thread 1 gets iteration 2."
+    assert desktop.evaluate("document.activeElement.id") == "prediction-feedback"
+    assert desktop.locator("#owner-note").inner_text().endswith("T1.")
+    assert desktop.locator("#formula").inner_text().endswith("= 1")
+    assert "not who finishes first" in desktop.locator("#prediction-reason").inner_text()
+    assert desktop.locator("#tiles button").nth(2).get_attribute("aria-pressed") == "true"
+    if photos:
+        desktop.screenshot(path=str(photos / "prediction-result-1280.png"), full_page=True)
+    desktop.locator("#tiles button").nth(7).click()
+    assert desktop.url == challenge  # Inspecting the map does not change the reusable challenge.
+    assert desktop.evaluate("JSON.stringify(localStorage)") == storage
+    desktop.reload()
+    assert_prediction_blind(desktop, 8, 3, 2, 2)
+    desktop.locator("#bench-tab").click()
+    assert desktop.url == host + "#schedule"
+    assert [desktop.locator("#"+i).input_value() for i in ("iters","team","chunk")] == ["12","3","2"]
+    desktop.goto(host + "#schedule=8,3,2,2")
+    desktop.locator("#try-prediction").click()
+    assert desktop.url == challenge
+    assert desktop.evaluate("document.activeElement.id") == "prediction-title"
+    assert_prediction_blind(desktop, 8, 3, 2, 2)
+
+    mobile = watch(browser.new_page(viewport={"width": 320, "height": 750}, is_mobile=True, has_touch=True))
+    mobile.goto(challenge)
+    assert_prediction_blind(mobile, 8, 3, 2, 2)
+    if photos:
+        mobile.screenshot(path=str(photos / "prediction-prompt-320.png"), full_page=True)
+    mobile.get_by_text("Thread 0", exact=True).tap()
+    mobile.get_by_role("button", name="Check prediction").tap()
+    assert mobile.locator("#prediction-feedback").inner_text() == "Not quite. You chose thread 0. Thread 1 gets iteration 2."
+    mobile.get_by_role("button", name="Try again with chunk size 1").tap()
+    assert mobile.url == host + "#predict=8,3,1,2"
+    assert_prediction_blind(mobile, 8, 3, 1, 2)
+    mobile.get_by_text("Thread 2", exact=True).tap()
+    mobile.get_by_role("button", name="Check prediction").tap()
+    assert mobile.locator("#prediction-feedback").inner_text() == "Correct. Thread 2 gets iteration 2."
+    assert mobile.locator("#formula").inner_text().endswith("= 2")
+    assert not mobile.locator("#predict-chunk-one").is_visible()
+    assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    mobile.get_by_role("button", name="Explore this schedule").tap()
+    assert mobile.url == host + "#schedule=8,3,1,2"
+    assert mobile.evaluate("document.activeElement.id") == "bench-title"
+    assert mobile.locator("#chunk").input_value() == "1"
+    assert mobile.locator("#tiles button").nth(2).get_attribute("aria-pressed") == "true"
+
+    for fragment in ("#predict=8,3,2,8", "#predict=8,3,2,2&exercise=seeded-reduction", "#predict=%FF"):
+        mobile.goto(host + fragment)
+        mobile.locator("#prediction-notice").wait_for(state="visible")
+        assert_prediction_blind(mobile, 8, 3, 2, 2)
+    mobile.goto(host + "#predict=24%2C6%2C8%2C23")
+    assert_prediction_blind(mobile, 24, 6, 8, 23)
+    assert not mobile.locator("#prediction-notice").is_visible()
+    mobile.goto(host + "#exercise=seeded-reduction")
+    mobile.locator("#practice").wait_for(state="visible")
+    assert mobile.locator("#title").inner_text() == "A head start"
+
+    offline = watch(browser.new_page(viewport={"width": 390, "height": 844}))
+    offline.goto((ROOT / "index.html").as_uri() + "#predict")
+    assert_prediction_blind(offline, 8, 3, 2, 2)
+    offline.get_by_role("radio", name="Thread 1").check()
+    offline.get_by_role("button", name="Check prediction").click()
+    assert offline.locator("#prediction-feedback").inner_text() == "Correct. Thread 1 gets iteration 2."
+    offline.get_by_role("button", name="Explore this schedule").click()
+    assert not offline.locator("#share-schedule").is_visible()
+    assert not errors, errors
+    assert all(url == host or url.startswith("file:") for url in requests), requests
+    for page in (desktop, mobile, offline):
+        page.close()
+    print("PASS: blind challenge accessibility tree, keyboard, touch, wrong/correct feedback, chunk comparison, malformed and offline routes")
+
+
 def check_preview(browser):
     card = lp.load_deck()[0]
     with tempfile.TemporaryDirectory() as tmp:
@@ -258,6 +393,9 @@ def check_preview(browser):
         page.goto(path.as_uri() + "#schedule")
         assert page.locator("#draft-note").is_visible()
         assert page.locator("#title").inner_text() == card["title"]
+        page.goto(path.as_uri() + "#predict=8,3,2,2")
+        assert page.locator("#practice").is_visible()
+        assert not page.locator("#predict-chunk-one").is_visible()
         assert page.locator("#chooser option").count() == 1
         assert not page.locator("#report-exercise").is_visible()
         assert not page.locator("#contribute").is_visible()
@@ -346,6 +484,7 @@ if __name__ == "__main__":
             check(browser, *viewport, options.screenshots)
         check_routes(browser)
         check_schedule_links(browser)
+        check_prediction(browser, options.screenshots)
         check_preview(browser)
         check_author(browser, options.screenshots)
         browser.close()
