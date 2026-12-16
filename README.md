@@ -72,6 +72,6 @@ The verifier compiles deterministic examples with warnings as errors at `-O0` an
 
 You can help without setting up a compiler. Try one drill and use **Report a problem on GitHub** under it if the explanation is unclear; the issue draft includes the exercise ID. Or pick one of the [good first issues](https://github.com/OxygenPops/laneproof/contribute).
 
-The [browser draft builder](https://oxygenpops.github.io/laneproof/author.html) accepts plain C, checks the draft fields, and downloads one JSON file without installing Python. Use the [contributor walkthrough](CONTRIBUTING.md) to validate and add a draft to the deck. For longer tasks, see [open design work](docs/ROADMAP.md).
+The [browser draft builder](https://oxygenpops.github.io/laneproof/author.html) accepts plain C, checks the draft fields, and downloads one JSON file. Follow the [one-file contribution steps](proposals/README.md) to propose it on GitHub without installing Git, Python, or a compiler. For other work, see the [contributor walkthrough](CONTRIBUTING.md) and [open design work](docs/ROADMAP.md).
 
 **License:** [MIT](LICENSE). The examples and instructional prose are original, AI-assisted material for this project. It is independent of any institution or course. Sources for the language rules are in [Semantics](docs/SEMANTICS.md).

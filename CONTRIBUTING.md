@@ -9,32 +9,32 @@ The best additions teach a misconception that a compiler run cannot explain by i
 
 ## Add one exercise
 
-**No-install route:** [Open the browser draft builder](https://oxygenpops.github.io/laneproof/author.html). Enter plain C, your choices, at least two state changes, and a variation. Preview it, then download your JSON. The builder keeps your text in the page until you download it; it does not run C or submit anything. Once you have a JSON draft, follow steps 4 and 5 below.
+**No-install route:** [Open the browser draft builder](https://oxygenpops.github.io/laneproof/author.html). Enter original C, your choices, at least two state changes, and a variation. Preview it, then download your JSON. The builder keeps your text in the page until you download it; it does not run C or submit anything. Follow the [one-file GitHub steps](proposals/README.md) to put only that JSON in `proposals/` in a pull request. No Git installation, Python, compiler, or generated HTML is needed from you.
 
-**Manual route:**
+**If you prefer to edit JSON:** Copy [offset-window.json](exercises/offset-window.json) for an exact output or [atomic-ticket.json](exercises/atomic-ticket.json) for reasoning into `proposals/`. Use a new lowercase slug as both filename and `id`. Write a small fragment that fits inside `main`. The wrapper supplies `stdio.h` and, for OpenMP, `omp.h` and `omp_set_dynamic(0)`. Use valid array indices and explicit team sizes. Don't read files, use the network, invoke processes, use uncontrolled loops, or request more than six threads.
 
-1. Copy [offset-window.json](exercises/offset-window.json) for an exact output, or [atomic-ticket.json](exercises/atomic-ticket.json) for a reasoning question, **outside** the `exercises/` directory. Use a new lowercase slug as the filename and `id`, and a unique positive `order`. Leave existing order values stable.
-2. Write an original fragment that fits inside `main`. The generator includes `stdio.h`, and for OpenMP it adds `omp.h` and calls `omp_set_dynamic(0)`. Use small values, valid array indices and explicit team sizes. Do not read files, touch the network, invoke processes, use uncontrolled loops or request more than six threads.
-3. Predict the result **before** running anything. Explain each plausible wrong answer. Number the code lines from 1, excluding the wrapper. Add at least two trace states and a useful variation.
-4. Make a private preview of just your draft. This requires only Python, not GCC or OpenMP. Open `draft-preview.html` in a browser and try a wrong answer, a trace step, and the variation.
+Predict the result before running anything, then explain each plausible wrong answer. Number code lines from 1 without the wrapper, add two or more trace states, and include one useful variation. If you already have Python, you can check and preview just your draft:
 
 ```sh
-python3 laneproof.py preview your-exercise.json
+python3 laneproof.py preview proposals/your-exercise.json
 ```
 
-Add `--force` to refresh your preview. It is clearly marked as a draft, does not save answers or offer public reporting, and does not change the deck. If there is an error, the command identifies the draft file and the first failing check.
+The private HTML preview does not save answers or change the deck. Don't include it in your PR. Identify the misconception, cite the relevant rule, state what you tested or traced by hand, and disclose any assistance used.
 
-5. Once it reads well, move the JSON into `exercises/`, check the combined deck, and regenerate the app. Include the JSON, rebuilt `index.html`, and rebuilt `author.html` in a focused pull request; leave out `draft-preview.html`.
+## Review and promote an exercise
+
+Review the diff before running any commands. A draft-only PR should change a single ordinary proposal JSON file, not scripts, workflows, or generated HTML. `python3 laneproof.py check --site` validates proposals separately without compiling or executing C; the private preview also displays code as text. Check the language rule, output, feedback, and variation. A passing test alone does not prove what the language guarantees.
+
+When the draft is ready for the learner deck, move it from `proposals/` to `exercises/` and use an unused positive `order`. Two proposals may have started with the same suggested order. Keep the original contributor credited in the promotion and link their review. Run:
 
 ```sh
-python3 laneproof.py check
 python3 laneproof.py build --force
 python3 laneproof.py build-author --force
 python3 laneproof.py check --site
 python3 -m unittest discover -s tests -v
 ```
 
-In the pull request, identify the misconception, cite the relevant rule, state what you tested, and disclose any assistance used. A passing test is evidence, not proof that the language guarantees an answer. To inspect the complete C program, run `python3 laneproof.py source YOUR-ID` once the JSON is in the deck. Only run `python3 tools/prove.py --trust-code` on a checkout whose executable code you trust. Review changes to Python, C, HTML, workflows and the generated document before invoking them.
+Include the JSON move and rebuilt `index.html` and `author.html` together. To inspect the complete C program after moving it into the deck, run `python3 laneproof.py source YOUR-ID`. Only run `python3 tools/prove.py --trust-code` on a checkout whose executable code you trust.
 
 ## Data contract
 
@@ -42,7 +42,7 @@ Each exercise is a UTF-8 JSON object. All fields are required. The reference val
 
 | Field | Meaning |
 | --- | --- |
-| `id` / `order` | Filename stem using lowercase letters, digits and hyphens, starting with a letter (2–48 characters); unique positive integer for display order. |
+| `id` / `order` | Filename stem using lowercase letters, digits and hyphens, starting with a letter (2–48 characters); positive integer for display order (unique in the learner deck). |
 | `topic` | `C` or `OpenMP`. |
 | `title` / `question` | Brief problem name and an unambiguous prediction prompt. |
 | `code` | One string with `\n` line separators and spaces for indentation, at most 32 lines × 100 characters. Escape C string quotes in JSON. |

@@ -4,6 +4,8 @@
 
 Run `python3 laneproof.py check --site` and `python3 -m unittest discover -s tests -v`. The tests exercise CLI input and output, hint and retry behavior where applicable, malformed decks, duplicate identifiers and order values, worksheet/answer-key matching, single-draft isolation, browser draft-builder reproducibility, HTML escaping, file overwrite protection, opt-in boundaries and a second scheduler calculation.
 
+The same check validates `proposals/*.json` as data without executing C, adding cards to the published deck, or requiring regenerated HTML from the submitter. The browser suite feeds actual builder downloads through this check path and tests the submission link.
+
 ## Optional native checks
 
 Review all executable content first. Run `python3 tools/prove.py --trust-code` with GCC plus libgomp. A temporary directory holds compiler inputs and binaries. Deterministic examples are tested under two optimization levels, with an exact line-and-newline comparison. This verifier uses timeouts and no shell invocation, but it runs code with your permissions and **does not isolate malicious code**. Do not run it on untrusted submissions.

@@ -500,6 +500,7 @@ def check_author(browser, photos):
         page.locator("#author-link").click()
         assert page.url == (ROOT / "author.html").as_uri()
         assert page.locator("h1").inner_text() == "Draft one exercise"
+        assert not page.locator("#proposal-guide").is_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if photos:
             page.screenshot(path=str(photos / "author-320.png"), full_page=True)
@@ -522,6 +523,11 @@ def check_author(browser, photos):
         page.locator("#trace-fields button").last.click()
         page.locator('button[type="submit"]').click()
         assert page.locator("#preview").is_visible()
+        guide = page.locator("#proposal-guide")
+        assert guide.is_visible()
+        assert guide.get_attribute("href") == "https://github.com/OxygenPops/laneproof/tree/main/proposals"
+        assert guide.get_attribute("target") == "_blank"
+        assert "noopener" in guide.get_attribute("rel").split()
         assert page.locator("#preview-title").inner_text() == '<img src="https://network-must-not-be-used.test/x">'
         assert page.locator("#preview img").count() == 0
         page.locator("#preview-choices button").nth(1).click()
@@ -533,7 +539,8 @@ def check_author(browser, photos):
             assert event.value.suggested_filename == "draft-author-regression.json"
             path = Path(tmp) / event.value.suggested_filename
             event.value.save_as(path)
-            return lp.load_card(path)
+            [accepted] = lp.load_proposals(lp.load_deck(), Path(tmp))
+            return accepted
 
         exact = exported("#download-reviewed")
         assert exact["stdout"] == "9 7"
@@ -543,6 +550,15 @@ def check_author(browser, photos):
         assert not page.locator("#preview").is_visible()
         page.locator('button[type="submit"]').click()
         assert exported("#download")["stdout"] is None
+        old_solution = page.locator("#solution").input_value()
+        page.locator("#solution").fill("a" * (lp.PROPOSAL_MAX_BYTES + 1))
+        page.locator('button[type="submit"]').click()
+        assert "at most 64 KiB" in page.locator("#errors").inner_text()
+        assert page.locator("#download").is_disabled()
+        assert not guide.is_visible()
+        page.locator("#solution").fill(old_solution)
+        page.locator('button[type="submit"]').click()
+        assert guide.is_visible()
         page.set_viewport_size({"width": 1280, "height": 900})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if photos:
@@ -551,7 +567,7 @@ def check_author(browser, photos):
         assert not errors, errors
         assert not [url for url in requests if not url.startswith("file:")], requests
         page.close()
-    print("PASS: author entry point, accessible field errors, safe preview and two valid JSON downloads")
+    print("PASS: author entry point, safe preview, submission guidance and two downloads accepted by proposal validation")
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 VERSION = "0.2.0"
 TOPICS = ("C", "OpenMP")
+PROPOSAL_MAX_BYTES = 64 * 1024
 FIELDS = {
     "id", "order", "topic", "title", "question", "code", "choices", "answer",
     "hint", "trace", "challenge", "solution", "stdout",
@@ -82,7 +83,7 @@ def load_card(path):
         require(not f.is_symlink(), "symlinks are not supported")
         return validate(json.loads(f.read_text(encoding="utf8"), object_pairs_hook=pairs_to_dict),
                         f.stem)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise Invalid(f"{f.name}: {exc}") from exc
 
 
@@ -97,6 +98,29 @@ def load_deck(path=None):
         cards.append(d)
     require(cards, f"no exercise JSON files found at {directory}")
     return sorted(cards, key=lambda d: d["order"])
+
+
+def load_proposals(deck, path=None):
+    """Validate an intake folder without adding its drafts to the live deck."""
+    directory = Path(path) if path is not None else ROOT / "proposals"
+    require(not directory.is_symlink(), "proposals/ must not be a symlink")
+    if not directory.exists():
+        return []
+    require(directory.is_dir(), "proposals/ must be a directory")
+    ids = {d["id"] for d in deck}
+    cards = []
+    for f in sorted(directory.iterdir()):
+        if f.name == "README.md" and not f.is_symlink() and f.is_file():
+            continue
+        require(f.suffix == ".json" and not f.is_symlink() and f.is_file(),
+                f"proposals/{f.name}: only ordinary .json drafts belong here")
+        require(f.stat().st_size <= PROPOSAL_MAX_BYTES,
+                f"proposals/{f.name}: draft JSON must be at most {PROPOSAL_MAX_BYTES // 1024} KiB")
+        d = load_card(f)
+        require(d["id"] not in ids, f"proposals/{f.name}: ID is already in the live deck")
+        # Two contributors may independently pick the same display order. Resolve it on promotion.
+        cards.append(d)
+    return cards
 
 
 def select(deck, args):
@@ -146,7 +170,8 @@ def render_author(deck):
     require(template.count("%%AUTHOR_DATA%%") == 1, "missing or duplicate author marker")
     # These are public deck fields, not any draft entered in the author's browser.
     config = {"ids": [d["id"] for d in deck], "orders": [d["order"] for d in deck],
-              "example": next((d for d in deck if d["stdout"] is not None), deck[0])}
+              "example": next((d for d in deck if d["stdout"] is not None), deck[0]),
+              "max_proposal_bytes": PROPOSAL_MAX_BYTES}
     data = (json.dumps(config, ensure_ascii=False, separators=(",", ":"))
             .replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026"))
     return licensed_html(template.replace("%%AUTHOR_DATA%%", data))
@@ -252,8 +277,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--version", action="version", version=f"Laneproof {VERSION}")
     commands = p.add_subparsers(dest="command", required=True)
-    commands.add_parser("check", help="validate JSON without running C code").add_argument(
-        "--site", action="store_true", help="also compare index.html to the source deck")
+    commands.add_parser("check", help="validate the deck and proposal JSON without running C code").add_argument(
+        "--site", action="store_true", help="also check generated HTML against the live deck")
     for name, help_text in (("list", "list exercise IDs"), ("play", "start a terminal quiz"),
                             ("worksheet", "create a printable HTML worksheet or teacher key"),
                             ("build", "build a self-contained interactive HTML file")):
@@ -295,6 +320,7 @@ def main(argv=None):
             return 0
         deck = select(load_deck(), args)
         if args.command == "check":
+            proposals = load_proposals(deck)
             if args.site:
                 require((ROOT / "index.html").read_text(encoding="utf8") == render_site(deck),
                         "stale index.html; run 'python3 laneproof.py build --force'")
@@ -302,6 +328,8 @@ def main(argv=None):
                         "stale author.html; run 'python3 laneproof.py build-author --force'")
             print(f"OK: {len(deck)} exercises, {sum(d['stdout'] is not None for d in deck)} "
                   "with output checks. No C executed.")
+            if proposals:
+                print(f"OK: {len(proposals)} proposal(s) checked separately from the live deck.")
         elif args.command == "list":
             for d in deck:
                 print(f"{d['id']:<24} {d['topic']:<8} {d['title']}")

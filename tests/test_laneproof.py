@@ -96,9 +96,56 @@ class Content(unittest.TestCase):
         data = json.loads(blob[1])
         self.assertEqual(data["ids"], [d["id"] for d in self.cards])
         self.assertEqual(data["orders"], [d["order"] for d in self.cards])
+        self.assertEqual(data["max_proposal_bytes"], lp.PROPOSAL_MAX_BYTES)
         self.assertIn("MIT License", doc)
         card = {**self.cards[0], "title": "</script><b>not HTML</b>"}
         self.assertNotIn(card["title"], lp.render_author([card]))
+
+    def test_proposals_are_separate_and_can_share_a_suggested_order(self):
+        with tempfile.TemporaryDirectory() as root:
+            drafts = Path(root) / "proposals"
+            self.assertEqual(lp.load_proposals(self.cards, drafts), [])
+            drafts.mkdir()
+            (drafts / "README.md").write_text("Review instructions", encoding="utf8")
+            deck_before = copy.deepcopy(self.cards)
+            for id_ in ("staged-draft-a", "staged-draft-b"):
+                d = {**self.cards[0], "id": id_}
+                (drafts / f"{id_}.json").write_text(json.dumps(d), encoding="utf8")
+            checked = lp.load_proposals(self.cards, drafts)
+            self.assertEqual([d["id"] for d in checked], ["staged-draft-a", "staged-draft-b"])
+            self.assertEqual([d["order"] for d in checked], [self.cards[0]["order"]] * 2)
+            self.assertEqual(self.cards, deck_before)
+            self.assertNotIn("staged-draft-a", lp.render_site(self.cards))
+            self.assertNotIn("staged-draft-a", lp.render_author(self.cards))
+
+    def test_proposals_reject_duplicate_ids_and_invalid_cards(self):
+        with tempfile.TemporaryDirectory() as root:
+            drafts = Path(root)
+            card = self.cards[0]
+            duplicate = drafts / (card["id"] + ".json")
+            duplicate.write_text(json.dumps(card), encoding="utf8")
+            with self.assertRaisesRegex(lp.Invalid, "already in the live deck"):
+                lp.load_proposals(self.cards, drafts)
+            duplicate.unlink()
+            odd = drafts / "invalid.json"
+            odd.write_text(json.dumps({**card, "id": "other", "answer": 0}), encoding="utf8")
+            with self.assertRaisesRegex(lp.Invalid, "id must match"):
+                lp.load_proposals(self.cards, drafts)
+            odd.write_text(json.dumps({**card, "id": "invalid", "answer": 0}), encoding="utf8")
+            with self.assertRaisesRegex(lp.Invalid, "invalid answer"):
+                lp.load_proposals(self.cards, drafts)
+
+    def test_proposals_reject_large_files_and_non_json_entries(self):
+        with tempfile.TemporaryDirectory() as root:
+            drafts = Path(root)
+            unrelated = drafts / "extra.html"
+            unrelated.touch()
+            with self.assertRaisesRegex(lp.Invalid, "only ordinary .json"):
+                lp.load_proposals(self.cards, drafts)
+            unrelated.unlink()
+            (drafts / "large.json").write_bytes(b" " * (lp.PROPOSAL_MAX_BYTES + 1))
+            with self.assertRaisesRegex(lp.Invalid, "at most 64 KiB"):
+                lp.load_proposals(self.cards, drafts)
 
     def test_generated_html_keeps_the_license(self):
         notice = (ROOT / "LICENSE").read_text(encoding="utf8").strip()

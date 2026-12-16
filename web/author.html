@@ -32,7 +32,7 @@
 <div class="fields three">
 <div class="field wide-mobile"><label for="slug">File ID</label><input id="slug" placeholder="array-step" autocomplete="off" spellcheck="false" aria-describedby="id-help"><small class="muted" id="id-help">Lowercase letters, numbers, hyphens.</small></div>
 <div class="field"><label for="topic">Topic</label><select id="topic"><option>C</option><option>OpenMP</option></select></div>
-<div class="field"><label for="order">Order</label><input id="order" type="number" min="1" step="1" aria-describedby="order-help"><small class="muted" id="order-help">A free slot is suggested.</small></div>
+<div class="field"><label for="order">Order</label><input id="order" type="number" min="1" step="1" aria-describedby="order-help"><small class="muted" id="order-help">You can leave the suggested order.</small></div>
 <div class="field span"><label for="title">Exercise title</label><input id="title" placeholder="A short, specific name"></div>
 <div class="field span"><label for="question">Question</label><textarea id="question" rows="2" placeholder="What gets printed, and why?"></textarea></div>
 <div class="field span"><label for="code">C code inside main</label><textarea id="code" class="code" rows="7" spellcheck="false" placeholder='int a[] = {2, 4, 6};&#10;printf("%d\n", a[1]);' aria-describedby="code-help"></textarea><small id="code-help" class="muted">Up to 32 lines of 100 characters. Use spaces, not tabs. Leave out the includes and main wrapper.</small></div>
@@ -65,7 +65,7 @@
 </section>
 <div id="errors" class="messages" tabindex="-1" role="alert" hidden><h2>Check these fields</h2><ul id="error-list"></ul></div>
 <div class="actions"><button class="primary" type="submit">Preview and check</button><button id="download" type="button" disabled>Download draft JSON</button></div>
-<p id="status" class="small" role="status" aria-live="polite">The project’s Python validator remains the final check before adding a draft.</p>
+<p id="status" class="small" role="status" aria-live="polite">Preview here before sending the draft for review. No Python is needed to submit it.</p>
 </form>
 <section id="preview" class="box" aria-labelledby="preview-title" tabindex="-1" hidden>
 <p class="kicker">Learner preview</p>
@@ -79,6 +79,7 @@
 <div class="stretch"><strong id="preview-challenge"></strong><p id="preview-solution"></p></div>
 </details>
 <div class="actions"><button type="button" id="download-reviewed">Download this draft</button></div>
+<p class="small">To share your work, submit just the downloaded JSON for review. <a id="proposal-guide" href="https://github.com/OxygenPops/laneproof/tree/main/proposals" target="_blank" rel="noopener noreferrer">Read the one-file submission steps on GitHub ↗</a></p>
 </section>
 </main>
 <footer class="footer small">Review your work before sharing. <a href="https://github.com/OxygenPops/laneproof/blob/main/CONTRIBUTING.md">Contributor guide</a></footer>
@@ -98,6 +99,7 @@ if (!Number.isSafeInteger(nextOrder)) {
 }
 byId("order").value = String(nextOrder);
 const read = id => byId(id).value.trim();
+const draftJSON = draft => JSON.stringify(draft,null,2) + "\n";
 const node = (tag, text) => {
   const n = document.createElement(tag);
   if (text !== undefined) n.textContent = text;
@@ -257,9 +259,15 @@ form.onsubmit = event => {
   event.preventDefault();
   invalidate();
   const {errors,draft} = collect();
+  if (!errors.length && new Blob([draftJSON(draft)]).size > known.max_proposal_bytes) {
+    errors.push([null,"Draft JSON must be at most " + known.max_proposal_bytes / 1024 +
+      " KiB. Shorten the code explanations or trace text."]);
+  }
   if (errors.length) {
     const items = errors.map(([id,message]) => {
-      const item = node("li"), link = node("a",message);
+      const item = node("li");
+      if (!id) { item.textContent = message; return item; }
+      const link = node("a",message);
       link.href = "#" + id;
       link.onclick = event => {
         event.preventDefault(); byId(id).focus(); byId(id).scrollIntoView({block:"center"});
@@ -269,7 +277,7 @@ form.onsubmit = event => {
     });
     byId("error-list").replaceChildren(...items);
     byId("errors").hidden = false; byId("errors").focus();
-    byId("status").textContent = "Resolve the highlighted fields to download a draft.";
+    byId("status").textContent = "Resolve the checks above to download a draft.";
     return;
   }
   ready = draft;
@@ -279,7 +287,7 @@ form.onsubmit = event => {
 };
 function downloadDraft() {
   if (!ready) return;
-  const file = new Blob([JSON.stringify(ready,null,2) + "\n"],{type:"application/json"});
+  const file = new Blob([draftJSON(ready)],{type:"application/json"});
   const url = URL.createObjectURL(file), a = node("a");
   a.href = url; a.download = ready.id + ".json";
   document.body.append(a); a.click(); a.remove();
